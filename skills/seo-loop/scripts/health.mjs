@@ -13,6 +13,8 @@ import { join } from 'node:path';
 import { loadConfig, argOpt } from './lib/config.mjs';
 import { safe, norm } from './lib/html.mjs';
 import { buildActions, parseRegister } from './lib/actions.mjs';
+import { stateOf } from './lib/pillars-state.mjs';
+import { fewSources } from './lib/linksites.mjs';
 import { card, councilStatus, diff, psiFindings, rankFindings, servedPageFindings, linkFindings, dateOk, PILLARS } from './lib/health.mjs';
 
 const argv = process.argv.slice(2);
@@ -150,6 +152,9 @@ if (blTargets || gOk) {
   const iss = bl.ok ? linkFindings(bl.ok) : [];
   if (gscFile && !gOk) iss.push({ severity: 'info', code: 'GSC_LINKS_FAILED', url: '', msg: `${gscFile}: ${g.error || (g.ok && !gSite ? `for ${safe(g.ok.site, 60)}` : g.ok?.status) || 'unreadable'}: not used, not zero` });
   if (gOk && g.ok.status === 'partial') iss.push({ severity: 'info', code: 'GSC_LINKS_PARTIAL', url: '', msg: `${gscFile}: partial collection (${safe(g.ok.error || 'no reason given', 120)})` });
+  // Read is not many: a handful of linking sites (rules.minLinkingSites, minus rules.ownSites) leaves the pillar thin.
+  const few = fewSources(bl.ok, gOk ? g.ok : null, site, { ownSites: cfg.rules.ownSites || [], min: cfg.rules.minLinkingSites ?? 3 });
+  if (few.finding) iss.push(few.finding);
   sources.links = { ok: true, at: gOk ? g.ok.collectedAt || mtime(join(colDir, gscFile)) : mtime(cfg.backlinks), issues: iss };
 } else if (!bl.missing || gscFile) fail('links', bl.error || (gscFile ? `${gscFile}: not usable` : 'backlinks.json lists no target'));
 
@@ -161,6 +166,7 @@ if (!Object.values(sources).some((s) => s.ok)) {
 const weights = cfg.rules.actionWeights && typeof cfg.rules.actionWeights === 'object' ? cfg.rules.actionWeights : {};
 const res = card(sources, { judge, now, maxAgeDays, weights, top });
 const councilFile = read(join(D, 'council.json')).ok || null;
+for (const [n, p] of Object.entries(res.pillars)) p.state = stateOf(p, res.findings.filter((f) => f.pillar === Number(n)));
 const council = councilStatus(councilFile, sources, now);
 // What the owner already decided (decisions.json) and what the judge and the council said: actions that say who acts, why, how reliable.
 const dec = read(join(D, 'decisions.json'));
@@ -185,9 +191,9 @@ const ICON = { red: 'RED', amber: 'AMBER', green: 'green', grey: 'not measured' 
 L.push(`# seo-loop health: ${safe(site, 120)} (${at.slice(0, 10)})`, '');
 if (council.status === 'run') L.push(safe(`Council run ${council.at}: ${council.detail}.`, 300));
 else L.push(`VERDICT WITHHELD: council ${council.status} (${safe(council.detail, 200)}). Every colour below is the scripts' reading, not a checked result: run the three verifiers (council.md).`);
-L.push('', '| # | pillar | colour | errors | warnings | notes |', '|---|---|---|---|---|---|');
+L.push('', '| # | pillar | colour | errors | warnings | notes | state |', '|---|---|---|---|---|---|---|');
 for (const [n, x] of Object.entries(res.pillars))
-  L.push(`| ${n} | ${x.name} | ${ICON[x.colour]} | ${x.errors} | ${x.warnings} | ${safe(x.notes.join('; '), 300).replace(/\|/g, '/')} |`);
+  L.push(`| ${n} | ${x.name} | ${ICON[x.colour]} | ${x.errors} | ${x.warnings} | ${safe(x.notes.join('; '), 300).replace(/\|/g, '/')} | ${x.state} |`);
 L.push('', `## Actions: ${Math.min(top, plan.actions.length)} of ${plan.actions.length} (who acts, why, how reliable; order = reliability, then impact over effort, rough priors: override in rules.actionWeights)`);
 if (!plan.actions.length) L.push('None above info.');
 for (const [i, x] of plan.actions.slice(0, top).entries())

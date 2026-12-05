@@ -29,7 +29,7 @@ const read = (p) => {
 };
 let cards = existsSync(HDIR) ? readdirSync(HDIR).filter((f) => f.endsWith('.json')).sort().map((f) => read(join(HDIR, f))).filter(Boolean) : [];
 if (cfg.site) cards = cards.filter((c) => String(c.site).replace(/\/$/, '') === cfg.site);
-const html = render(cards, { fixes: read(join(D, 'fixes-latest.json')), run: read(join(D, 'loop-run.json')), max });
+const html = render(cards, { lang: cfg.lang, fixes: read(join(D, 'fixes-latest.json')), run: read(join(D, 'loop-run.json')), max });
 if (!html) {
   console.error(`No report card under ${HDIR}: run health.mjs first.`);
   process.exit(2);

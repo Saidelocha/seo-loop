@@ -8,6 +8,7 @@
 import { createHash } from 'node:crypto';
 import { safe } from './html.mjs';
 import { weightOf } from './health.mjs';
+import { t } from './i18n.mjs';
 
 export const MIN_IMPRESSIONS = 200;
 // Findings about one query: each is its own action, because the volume behind it differs from query to query.
@@ -46,6 +47,7 @@ export function recordDecision(register, { id, answer, source, findings = [], no
   return { version: 1, decisions: [...(register?.decisions || []).filter((e) => e.id !== id), entry] };
 }
 
+const en = t('en');
 const whoOf = (code, o) => (['claude', 'decide', 'owner'].includes(o.who?.[code]) ? o.who[code] : SAFE.has(code) ? (o.fixClasses?.includes(code) ? 'claude' : 'owner') : OWNER.test(code) ? 'owner' : 'decide');
 const brokenBy = (council) => {
   const r = (council?.verifiers || []).find((v) => v?.role === 'refutation');
@@ -86,19 +88,19 @@ export function buildActions({ findings = [], queries = [], judge = null, counci
     const [impact, effort] = weightOf(g.code, g.severity, opts.weights || {});
     let why = safe(g.fs.length > 1 ? `${g.fs.length} pages: ${f.msg}` : f.msg, 240);
     let reliability = 'signal';
-    let reliabilityWhy = `counted by the ${f.source || 'audit'} script`;
+    let key = 'script';
+    let args = { source: f.source || 'audit' };
     if (f.judgeId) {
       const v = verdicts.get(f.judgeId);
       const n = Number.isInteger(v?.answers) ? v.answers : 1;
-      if (v?.verdict === 'refuse' && n >= 2) reliabilityWhy = `${n} judge answers agree (p=${v.p})`;
-      else [reliability, reliabilityWhy] = ['unverified', `one judge answer${v ? ` (p=${v.p})` : ' missing'}: a second independent answer or the refutation verifier must agree before this is called a defect`];
+      if (v?.verdict === 'refuse' && n >= 2) [key, args] = ['judge-many', { n, p: v.p }];
+      else [reliability, key, args] = ['unverified', 'judge-one', { p: v ? v.p : '?' }];
     } else if (QUERY_CODES.has(g.code) && f.query) {
       const x = vol.get(qKey(f.query));
-      if (!x) [reliability, reliabilityWhy] = ['unverified', 'no Search Console volume for this query: cannot tell if anyone searches it'];
+      if (!x) [reliability, key, args] = ['unverified', 'no-volume', {}];
       else {
         why = safe(`${f.msg}. Search Console: ${x.impr} impressions at position ${Number.isFinite(x.pos) ? x.pos.toFixed(1) : 'unknown'}.`, 300);
-        if (x.impr < min) [reliability, reliabilityWhy] = ['weak', `${x.impr} impressions, under the ${min} impressions threshold: positions are noise`];
-        else reliabilityWhy = `${x.impr} impressions, at or over the ${min} threshold`;
+        [reliability, key, args] = [x.impr < min ? 'weak' : 'signal', x.impr < min ? 'under-min' : 'over-min', { impr: x.impr, min }];
       }
     }
     const b = broke.get(g.id) || broke.get(g.code);
@@ -106,10 +108,10 @@ export function buildActions({ findings = [], queries = [], judge = null, counci
       dropped.push({ id: g.id, code: g.code, reason: b.reason });
       continue;
     }
-    if (b) [reliability, reliabilityWhy] = ['unverified', `refutation still open: ${b.reason}`];
+    if (b) [reliability, key, args] = ['unverified', 'open-refutation', { reason: b.reason }];
     const e = reopened.get(g.code);
     if (e) why = safe(`${why} (back: earlier answer "${e.answer}" of ${e.date}, the measurement changed)`, 400);
-    actions.push({ id: g.id, kind: 'finding', code: g.code, pillar: g.pillar, severity: g.severity, who: whoOf(g.code, opts), why, reliability, reliabilityWhy, count: g.fs.length, urls: g.fs.map((x) => x.url), msg: f.msg, impact, effort, score: Math.round((impact / effort) * 100) / 100, ...(e ? { reopened: { answer: e.answer, date: e.date } } : {}) });
+    actions.push({ id: g.id, kind: 'finding', code: g.code, pillar: g.pillar, severity: g.severity, who: whoOf(g.code, opts), why, reliability, reliabilityKey: key, reliabilityArgs: args, reliabilityWhy: en(`rel.${key}`, args), count: g.fs.length, urls: g.fs.map((x) => x.url), msg: f.msg, impact, effort, score: Math.round((impact / effort) * 100) / 100, ...(e ? { reopened: { answer: e.answer, date: e.date } } : {}) });
   }
   // A judge answer between 0.10 and 0.90 is a question for the owner, never a pass.
   const items = new Map((judge?.items || []).map((i) => [i.id, i]));
@@ -122,7 +124,7 @@ export function buildActions({ findings = [], queries = [], judge = null, counci
       continue;
     }
     const n = Number.isInteger(v.answers) ? v.answers : 1;
-    actions.push({ id: v.id, kind: 'question', code: v.check, pillar: it.pillar, severity: 'question', who: 'decide', reliability: 'unverified', reliabilityWhy: 'judge answer between 0.10 and 0.90', why: safe(`the judge answered ${Number.isFinite(v.p) ? v.p : 'with no single value'} (${n} answer${n > 1 ? 's' : ''}) to "${it.question}" for ${v.page}: not a pass, not a refusal`, 300), count: 1, urls: [v.page], msg: safe(it.question, 200), impact: 1, effort: 1, score: 1 });
+    actions.push({ id: v.id, kind: 'question', code: v.check, pillar: it.pillar, severity: 'question', who: 'decide', reliability: 'unverified', reliabilityKey: 'question', reliabilityArgs: {}, reliabilityWhy: en('rel.question'), why: safe(`the judge answered ${Number.isFinite(v.p) ? v.p : 'with no single value'} (${n} answer${n > 1 ? 's' : ''}) to "${it.question}" for ${v.page}: not a pass, not a refusal`, 300), count: 1, urls: [v.page], msg: safe(it.question, 200), impact: 1, effort: 1, score: 1 });
   }
   const sev = (a) => (a.severity === 'error' ? 0 : 1);
   actions.sort((a, b) => TIER[a.reliability] - TIER[b.reliability] || b.score - a.score || sev(a) - sev(b) || b.count - a.count || (a.id < b.id ? -1 : 1));

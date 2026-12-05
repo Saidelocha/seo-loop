@@ -2,6 +2,7 @@
 // beats the defaults. Profiles are small JSON files in skills/seo-loop/profiles/, meant to be copied and edited.
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { LANGS } from './i18n.mjs';
 
 export function argOpt(argv, key, fallback) {
   const i = argv.indexOf(`--${key}`);
@@ -63,6 +64,11 @@ export function loadConfig(argv) {
       process.exit(1);
     }
   }
+  const lang = argOpt(argv, 'lang', file.lang || 'en');
+  if (!LANGS.includes(lang)) {
+    console.error(`lang is one of: ${LANGS.join(', ')}`);
+    process.exit(1);
+  }
   const rules = { ...DEFAULT_RULES, ...(profile.rules || {}), ...(file.rules || {}) };
   const thinFlag = argOpt(argv, 'thin', null);
   if (thinFlag) rules.thin = Number(thinFlag);
@@ -70,6 +76,7 @@ export function loadConfig(argv) {
     site: siteRaw,
     dataDir,
     profile: profileName,
+    lang, // the language of the dashboard (en or fr)
     keywords: file.keywords || join(dataDir, 'keywords.json'),
     backlinks: file.backlinks || join(dataDir, 'backlinks.json'),
     entity: file.entity || join(dataDir, 'entity.md'),
