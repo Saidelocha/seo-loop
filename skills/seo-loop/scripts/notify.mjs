@@ -68,7 +68,12 @@ const files = existsSync(HDIR) ? readdirSync(HDIR).filter((f) => f.endsWith('.js
 const card = files.length ? read(join(HDIR, files.at(-1))) : null;
 if (cfg.site && card && String(card.site).replace(/\/$/, '') !== cfg.site) die(2, `The newest card is for ${safe(card.site, 80)}, not ${cfg.site}: nothing to say.`);
 const dash = join(cfg.dataDir, 'dashboard.html');
-const text = message(card, { fixes: read(join(cfg.dataDir, 'fixes-latest.json')), run: read(join(cfg.dataDir, 'loop-run.json')), now, dashboard: existsSync(dash) ? resolve(dash) : '' });
+// The private page the loop published (page.json: { url }, written by the run, LOOP.md): its link replaces the local file path.
+const pageUrl = (() => {
+  const u = argOpt(argv, 'url', null) ?? read(join(cfg.dataDir, 'page.json'))?.url;
+  return typeof u === 'string' && u.length < 300 && /^https:\/\/[^\s<>"']+$/.test(u) ? u : '';
+})();
+const text = message(card, { fixes: read(join(cfg.dataDir, 'fixes-latest.json')), run: read(join(cfg.dataDir, 'loop-run.json')), now, dashboard: pageUrl || (existsSync(dash) ? resolve(dash) : '') });
 if (!text) die(2, `No report card under ${HDIR}: run health.mjs first. Nothing was sent.`);
 console.log(text);
 if (!argv.includes('--send')) {

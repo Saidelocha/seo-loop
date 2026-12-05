@@ -13,6 +13,7 @@ import { join } from 'node:path';
 import { loadConfig, argOpt } from './lib/config.mjs';
 import { safe, norm } from './lib/html.mjs';
 import { buildActions, parseRegister } from './lib/actions.mjs';
+import { offersOf } from './lib/answers.mjs';
 import { stateOf } from './lib/pillars-state.mjs';
 import { fewSources } from './lib/linksites.mjs';
 import { card, councilStatus, diff, psiFindings, rankFindings, servedPageFindings, linkFindings, dateOk, PILLARS } from './lib/health.mjs';
@@ -178,7 +179,7 @@ const at = new Date(now).toISOString();
 const snap = {
   version: 1, at, site,
   sources: Object.fromEntries(Object.entries(sources).map(([n, s]) => [n, { ok: s.ok, at: s.at || null, error: s.error || null }])),
-  pillars: res.pillars, actions: plan.actions, decided: plan.decided, dropped: plan.dropped, notes: plan.notes, council,
+  pillars: res.pillars, actions: plan.actions, decided: plan.decided, go: plan.go, dropped: plan.dropped, notes: plan.notes, council,
   findings: res.findings.map(({ severity, code, url, pillar, key, source }) => ({ severity, code, url, pillar, key, source })),
 };
 const HDIR = join(D, 'health');
@@ -203,6 +204,7 @@ if (plan.decided.length) {
   L.push('', `## Decided (${plan.decided.length}): not actions unless the measurement changes`);
   for (const d of plan.decided) L.push(safe(`- ${d.code} (${d.count}): ${d.answer} (${d.source}, ${d.date})${d.measured ? '' : ' [no measurement recorded: stands until removed from decisions.json]'}`, 400));
 }
+for (const g of plan.go) L.push(safe(`You said go: ${g.code} (${g.date}): the run prepares it next time.`, 300));
 for (const d of plan.dropped) L.push(safe(`Left out by the refutation verifier: ${d.code}: ${d.reason}`, 300));
 for (const n of plan.notes) L.push(safe(n, 300));
 L.push('', `## Since the last card${prev ? ` (${safe(String(prev.at).slice(0, 10), 10)})` : ''}`);
@@ -216,5 +218,7 @@ if (!argv.includes('--no-save')) {
   mkdirSync(HDIR, { recursive: true });
   writeFileSync(join(HDIR, `${at.replace(/[:.]/g, '-')}.json`), JSON.stringify(snap, null, 1) + '\n');
   writeFileSync(join(D, 'health-latest.md'), md);
+  // What the online page may ask (answers.mjs accepts nothing else): one offer per decision, with the measure it is offered on.
+  writeFileSync(join(D, 'decisions-open.json'), JSON.stringify({ version: 1, at, site, offers: offersOf(plan.actions, res.findings) }, null, 1) + '\n');
   console.log(`Saved: ${join(HDIR, `${at.replace(/[:.]/g, '-')}.json`)} and ${join(D, 'health-latest.md')}`);
 }

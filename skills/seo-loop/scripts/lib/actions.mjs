@@ -64,14 +64,16 @@ export function buildActions({ findings = [], queries = [], judge = null, counci
   const entries = new Map((register.entries || []).map((e) => [e.id, e]));
   const live = findings.filter((f) => f.severity === 'error' || f.severity === 'warn');
   const decided = new Map();
+  const goQ = new Map(); // answered "go" on the page: leaves "to decide", waits for the run to prepare it (not a closed decision)
   const reopened = new Map();
   const groups = new Map();
   for (const f of live) {
     const e = ids(f).map((i) => entries.get(i)).find(Boolean);
     if (e && (!e.measure || e.measure === measureOf(live.filter((g) => ids(g).includes(e.id))))) {
-      const d = decided.get(e.id) || { id: e.id, code: f.code, answer: e.answer, date: e.date, source: e.source, count: 0, measured: Boolean(e.measure) };
+      const book = e.answer === 'go' && e.source === 'page' ? goQ : decided;
+      const d = book.get(e.id) || { id: e.id, code: f.code, answer: e.answer, date: e.date, source: e.source, count: 0, measured: Boolean(e.measure) };
       d.count += 1;
-      decided.set(e.id, d);
+      book.set(e.id, d);
       continue;
     }
     if (e) reopened.set(f.code, e);
@@ -120,7 +122,7 @@ export function buildActions({ findings = [], queries = [], judge = null, counci
     const it = items.get(v.id);
     if (entries.has(v.id)) {
       const e = entries.get(v.id);
-      decided.set(v.id, { id: v.id, code: v.check, answer: e.answer, date: e.date, source: e.source, count: 1, measured: false });
+      (e.answer === 'go' && e.source === 'page' ? goQ : decided).set(v.id, { id: v.id, code: v.check, answer: e.answer, date: e.date, source: e.source, count: 1, measured: false });
       continue;
     }
     const n = Number.isInteger(v.answers) ? v.answers : 1;
@@ -128,5 +130,5 @@ export function buildActions({ findings = [], queries = [], judge = null, counci
   }
   const sev = (a) => (a.severity === 'error' ? 0 : 1);
   actions.sort((a, b) => TIER[a.reliability] - TIER[b.reliability] || b.score - a.score || sev(a) - sev(b) || b.count - a.count || (a.id < b.id ? -1 : 1));
-  return { actions, decided: [...decided.values()], dropped, notes: register.notes || [] };
+  return { actions, decided: [...decided.values()], go: [...goQ.values()], dropped, notes: register.notes || [] };
 }

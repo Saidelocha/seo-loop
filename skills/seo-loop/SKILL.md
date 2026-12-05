@@ -112,7 +112,7 @@ The dashboard (`dashboard.mjs`, `lang` in the config or `--lang en|fr`) opens on
 by you), then the pillars. Each pillar carries a state beside its colour: **healthy** (measured in full, nothing wrong),
 **thin** (measured but not a pass: partly measured, a low volume, or at most `rules.minLinkingSites` (3) sites linking to you,
 not counting the site itself or `rules.ownSites`), **problems** (a finding) or **not measured**. Green never meant "healthy": it meant
-"nothing found in what was read". The page's own words are translated; a finding's message stays in English (its code is the handle). The card also shows what changed since the last card (a finding counts as fixed only if its pillar was measured both times). Until the three
+"nothing found in what was read". The page's own words are translated; a finding's message stays in English (its code is the handle). With `--online` the dashboard also writes `dashboard-online.html`, a copy with answer buttons (`keep` or `go`) for the decisions; publishing it as a private artifact and filing the answers (`answers.mjs apply`) is `LOOP.md`, "The private page". The card also shows what changed since the last card (a finding counts as fixed only if its pillar was measured both times). Until the three
 verifiers have run after the newest measurement and their results are saved in `seo/council.json` (`council.md`), the
 card says **VERDICT WITHHELD**: say that to the owner in those words, never "all green".
 
