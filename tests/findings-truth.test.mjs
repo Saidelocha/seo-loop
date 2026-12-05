@@ -26,7 +26,7 @@ test('bug 8: a form or a chat page is not called thin, an ordinary short page st
   // The other half of the report ("vietnamese" not found in "Vietnam") was not a bug: the 5-letter stem matches both ways.
   assert.ok(wordHit(wordsOf('Casting in Vietnam'), 'vietnamese'));
   assert.ok(wordHit(wordsOf('Vietnamese actors'), 'vietnam'));
-  const { issues } = keywordChecks({ ok: { targets: [{ query: 'vietnamese casting', page: '/', status: 'live' }] } }, [{ loc: `${B}/`, title: 'Talent & Casting Agency Across Asia', h1: 'The role properly cast.' }], B, 'seo/keywords.json');
+  const { issues } = keywordChecks({ ok: { targets: [{ query: 'vietnamese casting', page: '/', status: 'live' }] } }, [{ loc: `${B}/`, title: 'Flower Shop Across Europe', h1: 'The role properly cast.' }], B, 'seo/keywords.json');
   assert.equal(issues[0].code, 'KEYWORD_NOT_IN_TITLE_H1', 'a title with no Vietnam word at all is still reported');
 });
 

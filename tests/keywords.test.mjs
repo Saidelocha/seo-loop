@@ -94,14 +94,14 @@ test('merge: accents are kept apart (Vietnamese "ca" and "cá" are different que
   assert.equal(all.filter((r) => r.query === 'ma' || r.query === 'má').length, 2);
 });
 
-test('merge, real-data fixes (the owner site, anonymised, 2026-12-02): owner exclusions, glued words', () => {
-  const site = [{ loc: `${B}/`, status: 200, title: 'Casting Agency Across Asia', h1: 'Casting' }, { loc: `${B}/guides/self-tape`, status: 200, title: 'Self-tape guide for actors', h1: 'Self-tape' }];
-  const c = [readCollected(gsc([{ query: 'die casting southeast asia', impressions: 60, position: 45, page: `${B}/` }, { query: 'selftape', impressions: 5, position: 70 }]), 'g.json')];
+test('merge, real-data fixes (an invented florist site): owner exclusions, glued words', () => {
+  const site = [{ loc: `${B}/`, status: 200, title: 'Flower Shop Across Europe', h1: 'Flowers' }, { loc: `${B}/guides/self-tape`, status: 200, title: 'Self-tape guide for actors', h1: 'Self-tape' }];
+  const c = [readCollected(gsc([{ query: 'flower power plant europe', impressions: 60, position: 45, page: `${B}/` }, { query: 'selftape', impressions: 5, position: 70 }]), 'g.json')];
   const before = merge(c, { pages: site, base: B });
-  assert.equal(before.strengthen[0].query, 'die casting southeast asia', 'without an exclusion the foundry query comes first: the score has no sense of intent');
-  const after = merge(c, { pages: site, base: B, exclude: ['Die Casting'] });
-  assert.ok(!after.strengthen.concat(after.newPages).some((r) => r.query.includes('die casting')));
-  assert.deepEqual(after.excluded, ['die casting southeast asia'], 'and the exclusion is listed, not silent');
+  assert.equal(before.strengthen[0].query, 'flower power plant europe', 'without an exclusion the power-plant query comes first: the score has no sense of intent');
+  const after = merge(c, { pages: site, base: B, exclude: ['Power Plant'] });
+  assert.ok(!after.strengthen.concat(after.newPages).some((r) => r.query.includes('power plant')));
+  assert.deepEqual(after.excluded, ['flower power plant europe'], 'and the exclusion is listed, not silent');
   assert.equal(after.strengthen.find((r) => r.query === 'selftape')?.page, `${B}/guides/self-tape`, '"selftape" finds the "Self-tape" page');
 });
 
