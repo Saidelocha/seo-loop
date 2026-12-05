@@ -1,0 +1,14 @@
+{
+  "summary": { "base": "https://example.com", "at": "2026-12-04T10:30:00.000Z" },
+  "issues": [
+    { "severity": "warn", "code": "JUDGE_REFUSED", "url": "https://example.com/guide", "judgeId": "CLAIM_SOURCED:0a1b2c3d4e5f", "msg": "CLAIM_SOURCED refused (p=0.08, judge-1): the passage does not state it" }
+  ],
+  "judge": [
+    { "id": "CLAIM_SOURCED:0a1b2c3d4e5f", "check": "CLAIM_SOURCED", "pillar": 10, "page": "https://example.com/guide", "question": "Does the passage state the claim?", "no": "the passage does not state it", "state": {} },
+    { "id": "LEAD_ANSWERS:111111111111", "check": "LEAD_ANSWERS", "pillar": 11, "page": "https://example.com/", "question": "Do the first two sentences answer the query?", "no": "the lead delays the answer", "state": {} }
+  ],
+  "verdicts": [
+    { "id": "CLAIM_SOURCED:0a1b2c3d4e5f", "check": "CLAIM_SOURCED", "page": "https://example.com/guide", "p": 0.08, "by": "judge-1", "verdict": "refuse", "answers": 1 },
+    { "id": "LEAD_ANSWERS:111111111111", "check": "LEAD_ANSWERS", "page": "https://example.com/", "p": 0.83, "by": "judge-1", "verdict": "unverified", "answers": 1 }
+  ]
+}

@@ -28,7 +28,7 @@ test('render: nothing to show is null, never an empty "all clear" page', () => {
 
 test('render: colours, counts, paths, the change since the last card, and the withheld verdict', () => {
   const html = render([CARD('2026-11-01T00:00:00Z', 'amber'), CARD('2026-12-01T00:00:00Z', 'red')]);
-  assert.match(html, /1 red/);
+  assert.match(html, /1 with problems/); // the colour counts became the four honest states (brief 0.6, phase 2)
   assert.match(html, /<code>\/a \| \/b<\/code>/);
   assert.match(html, /Verdict withheld: council not run/);
   assert.match(html, /\+ error TITLE_MISSING \/a/);

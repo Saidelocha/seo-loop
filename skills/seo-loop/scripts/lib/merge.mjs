@@ -48,8 +48,8 @@ const fitOf = (q, words) => {
 const r2 = (x) => Math.round(x * 100) / 100;
 
 // Pure merge, exported for the tests: same inputs, same output, byte for byte.
-// `exclude`: phrases the owner rules out (keywords.json "exclude"), because the score cannot judge intent: on a real
-// talent agency, "die casting southeast asia" (metal foundry) came first on shared words alone.
+// `exclude`: phrases the owner rules out (keywords.json "exclude"), because the score cannot judge intent: on a
+// florist's site, "flower power plant" (a power station) can come first on shared words alone.
 export function merge(collected, { targets = [], pages = [], base = 'https://x.invalid', exclude = [] } = {}) {
   const own = new Map();
   const vol = new Map();

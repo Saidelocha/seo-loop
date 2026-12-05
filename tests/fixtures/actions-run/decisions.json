@@ -1,0 +1,4 @@
+{ "decisions": [
+  { "id": "TITLE_LENGTH", "answer": "keep: titles are written for readers, not for a character count", "date": "2026-11-20", "source": "owner, chat" },
+  { "id": "DESC_LENGTH", "answer": "keep: same reason as titles", "date": "2026-11-20", "source": "owner, chat" }
+] }

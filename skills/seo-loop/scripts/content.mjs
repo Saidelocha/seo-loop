@@ -128,13 +128,13 @@ if (cmd === 'check') {
     const evidence = a.evidence && typeof a.evidence === 'object' ? Object.fromEntries(Object.entries(a.evidence).filter(([k]) => Object.hasOwn(j.state, k)).map(([k, v]) => [k, realEvidence(v) ? safe(v, 2000) : null])) : {};
     const neededMissing = Object.values({ ...j.state, ...evidence }).some((v) => v === null || v === '');
     const v = neededMissing ? 'unverified' : verdictOf(a.p);
-    return { id: j.id, check: j.check, page: j.page, p: typeof a.p === 'number' ? a.p : null, by: safe(a.by || '', 60), verdict: v, ...(Object.keys(evidence).length ? { evidence } : {}), ...(neededMissing ? { why: 'evidence missing in state (null): not judged on what it needs' } : {}) };
+    return { id: j.id, check: j.check, page: j.page, p: typeof a.p === 'number' ? a.p : null, by: safe(a.by || '', 60), answers: all.length, verdict: v, ...(Object.keys(evidence).length ? { evidence } : {}), ...(neededMissing ? { why: 'evidence missing in state (null): not judged on what it needs' } : {}) };
   });
   // A refused item is a finding. Earlier JUDGE_REFUSED findings are replaced, so running verdict twice adds nothing.
   data.issues = data.issues.filter((i) => i.code !== 'JUDGE_REFUSED');
   for (const x of data.verdicts.filter((v) => v.verdict === 'refuse')) {
     const j = data.judge.find((y) => y.id === x.id);
-    data.issues.push({ severity: 'warn', code: 'JUDGE_REFUSED', url: x.page, msg: `${x.check} refused (p=${x.p}, ${x.by || 'judge'}): ${safe(j.no, 160)}` });
+    data.issues.push({ severity: 'warn', code: 'JUDGE_REFUSED', url: x.page, judgeId: x.id, msg: `${x.check} refused (p=${x.p}, ${x.by || 'judge'}): ${safe(j.no, 160)}` });
   }
   for (const s of ['error', 'warn', 'info']) data.summary[s === 'warn' ? 'warnings' : s === 'error' ? 'errors' : 'info'] = data.issues.filter((i) => i.severity === s).length;
   writeFileSync(OUT, JSON.stringify(data, null, 2) + '\n');

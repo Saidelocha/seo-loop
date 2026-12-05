@@ -16,16 +16,11 @@ import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, extname } from 'node:path';
 import { loadConfig, argOpt } from './lib/config.mjs';
 import { safe } from './lib/html.mjs';
+import { guardOf } from './lib/claimguard.mjs';
 
 const [cmd, ...rest] = process.argv.slice(2);
 const cfg = loadConfig(rest);
-const DEFAULTS = [
-  { re: '(\\b(best|number one|world-class|leading|top-rated)\\b|(^|\\s)#1\\b)', flags: 'i', msg: 'superlative: needs a source' },
-  { re: '\\bguarantee[sd]?\\b', flags: 'i', msg: 'guarantee: nobody can promise a ranking or a result' },
-  { re: '\\b\\d[\\d,.]*\\+?\\s*(clients|customers|users|members|employees|projects|years)\\b', flags: 'i', msg: 'number of clients, projects or years: needs the owner\'s confirmed figure' },
-  { re: '[$€£¥₹₩₫]\\s?\\d|\\d\\s?[$€£¥₹₩₫]|\\b\\d+\\s?(usd|eur|gbp)\\b', flags: 'i', msg: 'price: needs the owner\'s confirmed figure' },
-];
-const guard = (cfg.claimGuard?.length ? cfg.claimGuard : DEFAULTS).map((g) => ({ ...g, rx: new RegExp(g.re, `${(g.flags || 'i').replace(/g/g, '')}g`) }));
+const guard = guardOf(cfg.claimGuard);
 
 const files = [];
 const walk = (p) => {

@@ -1,0 +1,11 @@
+{
+  "summary": { "base": "https://example.com", "at": "2026-12-04T10:00:00.000Z" },
+  "pages": [],
+  "issues": [
+    { "severity": "warn", "code": "TITLE_LENGTH", "url": "https://example.com/a", "msg": "title is 72 characters (max 65)" },
+    { "severity": "warn", "code": "TITLE_LENGTH", "url": "https://example.com/b", "msg": "title is 70 characters (max 65)" },
+    { "severity": "warn", "code": "DESC_LENGTH", "url": "https://example.com/a", "msg": "description is 190 characters (max 165)" },
+    { "severity": "warn", "code": "KEYWORD_NOT_IN_TITLE_H1", "url": "https://example.com/guide", "query": "widget casting guide", "msg": "\"widget casting guide\": title and h1 lack guide" },
+    { "severity": "warn", "code": "NEAR_DUPLICATE", "url": "https://example.com/p1 | https://example.com/p2", "msg": "similarity 0.47" }
+  ]
+}

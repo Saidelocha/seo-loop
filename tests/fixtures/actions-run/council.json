@@ -1,0 +1,5 @@
+{ "at": "2026-12-05T08:00:00Z", "verifiers": [
+  { "role": "facts", "result": "confirmed", "note": "traced to the HTML" },
+  { "role": "reproduction", "result": "confirmed", "note": "same codes" },
+  { "role": "refutation", "result": "fixed", "note": "ok" }
+] }

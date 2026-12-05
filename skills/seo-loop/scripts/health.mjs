@@ -12,6 +12,11 @@ import { readFileSync, writeFileSync, existsSync, readdirSync, mkdirSync, statSy
 import { join } from 'node:path';
 import { loadConfig, argOpt } from './lib/config.mjs';
 import { safe, norm } from './lib/html.mjs';
+import { buildActions, parseRegister } from './lib/actions.mjs';
+import { offersOf } from './lib/answers.mjs';
+import { researchOf } from './lib/research.mjs';
+import { stateOf } from './lib/pillars-state.mjs';
+import { fewSources } from './lib/linksites.mjs';
 import { card, councilStatus, diff, psiFindings, rankFindings, servedPageFindings, linkFindings, dateOk, PILLARS } from './lib/health.mjs';
 
 const argv = process.argv.slice(2);
@@ -81,12 +86,16 @@ if (k.ok && typeof k.ok === 'object') {
   sources.keywords = { ok: true, at: mtime(cfg.keywords), issues: iss };
 } else fail('keywords', k.missing ? 'no keywords.json: run keywords.mjs targets' : k.error || 'keywords.json is not an object');
 // rankings
+let rankQueries = []; // the queries behind the rank source: their impressions say how far a finding about one can be trusted
 const snapDir = join(D, 'snapshots');
 const snaps = existsSync(snapDir) ? readdirSync(snapDir).filter((f) => /^\d{4}-\d{2}-\d{2}\.json$/.test(f)).sort() : [];
 if (snaps.length) {
   const cur = read(join(snapDir, snaps.at(-1)));
   const prev = snaps.length > 1 ? read(join(snapDir, snaps.at(-2))).ok : null;
-  if (Array.isArray(cur.ok?.queries) && cur.ok.queries.length) sources.rank = { ok: true, at: `${snaps.at(-1).slice(0, 10)}T00:00:00Z`, issues: rankFindings(cur.ok, prev, targets) };
+  if (Array.isArray(cur.ok?.queries) && cur.ok.queries.length) {
+    sources.rank = { ok: true, at: `${snaps.at(-1).slice(0, 10)}T00:00:00Z`, issues: rankFindings(cur.ok, prev, targets) };
+    rankQueries = cur.ok.queries;
+  }
   else fail('rank', `${snaps.at(-1)}: ${cur.error || 'no query in the snapshot'}`);
 }
 // Search Console queries collected from the browser (COLLECT.md): used when newer than the last snapshot. Rows split by
@@ -130,6 +139,7 @@ if (qFiles.length) {
     const iss = [...rankFindings(cur, before ? asSnap(before.j) : null, targets), ...servedPageFindings(j.rows, targets, site)];
     if (j.status === 'partial') iss.push({ severity: 'info', code: 'GSC_QUERIES_PARTIAL', url: '', msg: `${f}: partial collection (${safe(j.error || 'no reason given', 120)})` });
     sources.rank = { ok: true, at, issues: iss };
+    rankQueries = cur.queries;
   }
 }
 // off-page
@@ -144,6 +154,9 @@ if (blTargets || gOk) {
   const iss = bl.ok ? linkFindings(bl.ok) : [];
   if (gscFile && !gOk) iss.push({ severity: 'info', code: 'GSC_LINKS_FAILED', url: '', msg: `${gscFile}: ${g.error || (g.ok && !gSite ? `for ${safe(g.ok.site, 60)}` : g.ok?.status) || 'unreadable'}: not used, not zero` });
   if (gOk && g.ok.status === 'partial') iss.push({ severity: 'info', code: 'GSC_LINKS_PARTIAL', url: '', msg: `${gscFile}: partial collection (${safe(g.ok.error || 'no reason given', 120)})` });
+  // Read is not many: a handful of linking sites (rules.minLinkingSites, minus rules.ownSites) leaves the pillar thin.
+  const few = fewSources(bl.ok, gOk ? g.ok : null, site, { ownSites: cfg.rules.ownSites || [], min: cfg.rules.minLinkingSites ?? 3 });
+  if (few.finding) iss.push(few.finding);
   sources.links = { ok: true, at: gOk ? g.ok.collectedAt || mtime(join(colDir, gscFile)) : mtime(cfg.backlinks), issues: iss };
 } else if (!bl.missing || gscFile) fail('links', bl.error || (gscFile ? `${gscFile}: not usable` : 'backlinks.json lists no target'));
 
@@ -154,12 +167,20 @@ if (!Object.values(sources).some((s) => s.ok)) {
 
 const weights = cfg.rules.actionWeights && typeof cfg.rules.actionWeights === 'object' ? cfg.rules.actionWeights : {};
 const res = card(sources, { judge, now, maxAgeDays, weights, top });
-const council = councilStatus(read(join(D, 'council.json')).ok || null, sources, now);
+const councilFile = read(join(D, 'council.json')).ok || null;
+for (const [n, p] of Object.entries(res.pillars)) p.state = stateOf(p, res.findings.filter((f) => f.pillar === Number(n)));
+const council = councilStatus(councilFile, sources, now);
+// What the owner already decided (decisions.json) and what the judge and the council said: actions that say who acts, why, how reliable.
+const dec = read(join(D, 'decisions.json'));
+const plan = buildActions({
+  findings: res.findings, queries: rankQueries, judge, council: councilFile, register: parseRegister(dec.ok ?? null, dec.error ?? null),
+  opts: { minImpressions: cfg.rules.minImpressions, fixClasses: cfg.loop?.fixes?.classes, who: cfg.rules.actionWho, weights },
+});
 const at = new Date(now).toISOString();
 const snap = {
   version: 1, at, site,
   sources: Object.fromEntries(Object.entries(sources).map(([n, s]) => [n, { ok: s.ok, at: s.at || null, error: s.error || null }])),
-  pillars: res.pillars, actions: res.actions, council,
+  pillars: res.pillars, actions: plan.actions, decided: plan.decided, go: plan.go, dropped: plan.dropped, notes: plan.notes, council,
   findings: res.findings.map(({ severity, code, url, pillar, key, source }) => ({ severity, code, url, pillar, key, source })),
 };
 const HDIR = join(D, 'health');
@@ -172,13 +193,21 @@ const ICON = { red: 'RED', amber: 'AMBER', green: 'green', grey: 'not measured' 
 L.push(`# seo-loop health: ${safe(site, 120)} (${at.slice(0, 10)})`, '');
 if (council.status === 'run') L.push(safe(`Council run ${council.at}: ${council.detail}.`, 300));
 else L.push(`VERDICT WITHHELD: council ${council.status} (${safe(council.detail, 200)}). Every colour below is the scripts' reading, not a checked result: run the three verifiers (council.md).`);
-L.push('', '| # | pillar | colour | errors | warnings | notes |', '|---|---|---|---|---|---|');
+L.push('', '| # | pillar | colour | errors | warnings | notes | state |', '|---|---|---|---|---|---|---|');
 for (const [n, x] of Object.entries(res.pillars))
-  L.push(`| ${n} | ${x.name} | ${ICON[x.colour]} | ${x.errors} | ${x.warnings} | ${safe(x.notes.join('; '), 300).replace(/\|/g, '/')} |`);
-L.push('', `## Best ${top} actions (impact over effort: rough priors, not measurements; override in rules.actionWeights)`);
-if (!res.actions.length) L.push('None above info.');
-for (const [i, x] of res.actions.entries())
-  L.push(safe(`${i + 1}. ${x.code} (${PILLARS[x.pillar]}, ${x.severity}, ${x.count} finding(s), impact ${x.impact} / effort ${x.effort}): ${x.msg}${x.urls[0] ? ` [${x.urls[0].replace(site, '') || '/'}]` : ''}`, 400));
+  L.push(`| ${n} | ${x.name} | ${ICON[x.colour]} | ${x.errors} | ${x.warnings} | ${safe(x.notes.join('; '), 300).replace(/\|/g, '/')} | ${x.state} |`);
+L.push('', `## Actions: ${Math.min(top, plan.actions.length)} of ${plan.actions.length} (who acts, why, how reliable; order = reliability, then impact over effort, rough priors: override in rules.actionWeights)`);
+if (!plan.actions.length) L.push('None above info.');
+for (const [i, x] of plan.actions.slice(0, top).entries())
+  L.push(safe(`${i + 1}. ${x.code} [${x.who}, ${x.reliability}] (${PILLARS[x.pillar]}, ${x.count} finding(s)): ${x.why} (${x.reliabilityWhy})${x.urls[0] ? ` [${x.urls[0].replace(site, '') || '/'}]` : ''}`, 500));
+if (plan.actions.length > top) L.push(`... ${plan.actions.length - top} more in the saved card (--top ${plan.actions.length} to list them).`);
+if (plan.decided.length) {
+  L.push('', `## Decided (${plan.decided.length}): not actions unless the measurement changes`);
+  for (const d of plan.decided) L.push(safe(`- ${d.code} (${d.count}): ${d.answer} (${d.source}, ${d.date})${d.measured ? '' : ' [no measurement recorded: stands until removed from decisions.json]'}`, 400));
+}
+for (const g of plan.go) L.push(safe(`You said go: ${g.code} (${g.date}): the run prepares it next time.`, 300));
+for (const d of plan.dropped) L.push(safe(`Left out by the refutation verifier: ${d.code}: ${d.reason}`, 300));
+for (const n of plan.notes) L.push(safe(n, 300));
 L.push('', `## Since the last card${prev ? ` (${safe(String(prev.at).slice(0, 10), 10)})` : ''}`);
 if (prev && prev.site !== site) L.push(`The previous card is for ${safe(prev.site, 80)}: not compared.`);
 for (const l of change.lines) L.push(safe(l.startsWith('+') || l.startsWith('-') ? `${l[0]} ${l.slice(2).replace(site, '')}` : l, 300));
@@ -190,5 +219,8 @@ if (!argv.includes('--no-save')) {
   mkdirSync(HDIR, { recursive: true });
   writeFileSync(join(HDIR, `${at.replace(/[:.]/g, '-')}.json`), JSON.stringify(snap, null, 1) + '\n');
   writeFileSync(join(D, 'health-latest.md'), md);
+  writeFileSync(join(D, 'research-latest.json'), JSON.stringify({ version: 1, at, site, fiches: researchOf({ queries: rankQueries, targets: Array.isArray(targets) ? targets : [], min: cfg.rules.minImpressions }) }, null, 1) + '\n');
+  // What the online page may ask (answers.mjs accepts nothing else): one offer per decision, with the measure it is offered on.
+  writeFileSync(join(D, 'decisions-open.json'), JSON.stringify({ version: 1, at, site, offers: [...offersOf(plan.actions, res.findings), ...(Array.isArray(read(join(D, 'decisions-open.json')).ok?.offers) ? read(join(D, 'decisions-open.json')).ok.offers.filter((o) => o?.kind === 'fact') : [])] }, null, 1) + '\n');
   console.log(`Saved: ${join(HDIR, `${at.replace(/[:.]/g, '-')}.json`)} and ${join(D, 'health-latest.md')}`);
 }

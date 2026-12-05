@@ -89,8 +89,8 @@ rejected and counted by `merge`, never turned into a zero.
     and set "Rows per page" to 100 or more before reading.
   - Read only once the table has loaded. Text read too early came out with glued cells ("sample query1218%6.0"),
     which can be read two ways: never guess, wait and read again, or save the file as `failed`.
-  - The table holds only queries Google does not anonymise: the totals said about 50 clicks and 500 impressions, the 26
-    rows added up to 2 and 130. Write the totals in `note`; never spread the difference over the rows.
+  - The table holds only queries Google does not anonymise: the totals can be larger than the sum of
+    the rows. Write the totals in `note`; never spread the difference over the rows.
   - The page of a query: the URL filter `&query=!<exact query>&breakdown=page` shows it. When you write per-page rows
     for a query, they replace its single row (their impressions must add up to it), or it is counted twice.
 - Better when available: the free **Search Analytics API** (`searchanalytics.query`, up to 25,000 rows a request,
@@ -170,6 +170,6 @@ node skills/seo-loop/scripts/keywords.mjs merge
 ```
 
 It prints the sources it used, the ones it refused and why, then the opportunities. The score counts shared words, not
-intent: on a real talent agency, a metal-foundry query ("die casting") came first. Rule such queries out with
-`"exclude": ["die casting"]` in `keywords.json`; `merge` lists what it excluded. Tell the user which numbers are
+intent: a query about another trade that shares a word with your pages can come first (for example "flower power
+plant" on a florist's site). Rule such queries out with `"exclude": ["power plant"]` in `keywords.json`; `merge` lists what it excluded. Tell the user which numbers are
 unverified (screenshot readings) or partial before they act on them.

@@ -9,7 +9,7 @@ export const LIMIT = 4096; // Telegram sendMessage: "1-4096 characters after ent
 const DAY = 86400000;
 // card: the newest saved card. run: the loop's record of this run (LOOP.md). A card older than maxCardDays is not this
 // run's: the message then says the run produced no card, never repeats old colours as news.
-export function message(card, { fixes = null, run = null, dashboard = '', top = 3, now = Date.now(), maxCardDays = 2 } = {}) {
+export function message(card, { fixes = null, run = null, drafts = null, dashboard = '', top = 3, now = Date.now(), maxCardDays = 2 } = {}) {
   if (!card?.pillars || !card.site) return null;
   const site = card.site;
   const short = (s, n = 160) => safe(String(s ?? '').split(site).join(''), n);
@@ -30,13 +30,16 @@ export function message(card, { fixes = null, run = null, dashboard = '', top = 
   const acts = (card.actions || []).slice(0, top);
   if (acts.length) {
     L.push('', 'Best actions:');
-    acts.forEach((a, i) => L.push(`${i + 1}. ${short(a.code, 40)} (${PILLARS[a.pillar] || a.pillar}): ${short(a.msg)}${a.urls?.[0] ? ` [${short(a.urls[0], 80)}]` : ''}`));
+    acts.forEach((a, i) => L.push(a.who ? `${i + 1}. ${short(a.code, 40)} [${short(a.who, 10)}, ${short(a.reliability, 12)}] (${PILLARS[a.pillar] || a.pillar}): ${short(a.why)}${a.urls?.[0] ? ` [${short(a.urls[0], 80)}]` : ''}` : `${i + 1}. ${short(a.code, 40)} (${PILLARS[a.pillar] || a.pillar}): ${short(a.msg)}${a.urls?.[0] ? ` [${short(a.urls[0], 80)}]` : ''}`));
   }
+  if (card.decided?.length) L.push(`${card.decided.length} already decided by you: not listed.`);
   const fx = fixesFor(fixes, card);
   L.push('');
   if (fx?.status === 'ready') L.push(`Fixes ready: ${fx.items.length} on branch ${short(fx.branch, 80)}. Nothing is pushed: read the diff, then push or drop it.`);
   else if (fx?.status === 'failed') L.push(`The fix step failed: ${short(fx.error, 120)}. Nothing was changed.`);
   else if (fx?.status === 'none') L.push('No safe fix to prepare this time.');
+  const dl = Array.isArray(drafts?.drafts) ? drafts.drafts : [];
+  if (dl.length) L.push(`Drafts: ${dl.filter((d) => d.status === 'ready').length} ready, ${dl.filter((d) => d.status === 'draft').length} waiting for your facts, ${dl.filter((d) => d.status === 'refused').length} refused.`);
   if (dashboard) L.push(`Dashboard: ${dashboard}`);
   const text = L.join('\n');
   return text.length > LIMIT ? `${text.slice(0, LIMIT - 20)}\n[cut at 4096 chars]` : text;

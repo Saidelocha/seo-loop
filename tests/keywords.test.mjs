@@ -28,43 +28,43 @@ test('collected files: wrong rows rejected and counted, failed files kept out, s
 });
 
 const pages = [
-  { loc: `${B}/casting-agency`, status: 200, title: 'Casting agency in Saigon', h1: 'Casting agency' },
+  { loc: `${B}/flower-shop`, status: 200, title: 'Flower shop in Lyon', h1: 'Flower shop' },
   { loc: `${B}/`, status: 200, title: 'Home', h1: 'Welcome' },
 ];
 
 test('merge: score = demand x gap x fit, written out; unknown demand apart; failed source not used', () => {
   const collected = [
-    readCollected(gsc([{ query: 'casting agency saigon', impressions: 300, clicks: 2, position: 12, page: `${B}/casting-agency` }, { query: 'actor portfolio tips', impressions: 60, clicks: 0, position: 30 }]), 'gsc.json'),
-    readCollected(vols([{ keyword: 'Casting Agency Saigon', volume: 1000 }, { keyword: 'voice over studio', volumeMin: 100, volumeMax: 1000 }]), 'kp.json'),
-    readCollected({ source: 'bing', kind: 'volumes', method: 'api', status: 'failed', error: 'not logged in', rows: [{ keyword: 'casting agency saigon', volume: 0 }] }, 'bing.json'),
-    readCollected({ source: 'autocomplete-google', kind: 'suggestions', method: 'api', status: 'ok', rows: [{ seed: 'casting', suggestion: 'casting call saigon' }] }, 's.json'),
+    readCollected(gsc([{ query: 'flower shop lyon', impressions: 300, clicks: 2, position: 12, page: `${B}/flower-shop` }, { query: 'actor portfolio tips', impressions: 60, clicks: 0, position: 30 }]), 'gsc.json'),
+    readCollected(vols([{ keyword: 'Flower Shop Lyon', volume: 1000 }, { keyword: 'voice over studio', volumeMin: 100, volumeMax: 1000 }]), 'kp.json'),
+    readCollected({ source: 'bing', kind: 'volumes', method: 'api', status: 'failed', error: 'not logged in', rows: [{ keyword: 'flower shop lyon', volume: 0 }] }, 'bing.json'),
+    readCollected({ source: 'autocomplete-google', kind: 'suggestions', method: 'api', status: 'ok', rows: [{ seed: 'flowers', suggestion: 'flower call lyon' }] }, 's.json'),
   ];
   const res = merge(collected, { pages, base: B });
   const top = res.strengthen[0];
-  assert.equal(top.query, 'casting agency saigon');
+  assert.equal(top.query, 'flower shop lyon');
   assert.equal(top.demand, 1000, 'the exact volume wins over own impressions');
   assert.equal(top.gap, 0.58, '(12 - 1) / 19');
   assert.equal(top.fit, 1);
   assert.equal(top.score, 580);
-  assert.equal(top.page, `${B}/casting-agency`);
+  assert.equal(top.page, `${B}/flower-shop`);
   const model = res.newPages.find((r) => r.query === 'voice over studio');
   assert.equal(model.demand, 550);
   assert.match(model.demandFrom, /range middle/);
   assert.equal(model.gap, 1, 'not ranking at all');
   assert.ok(res.newPages.some((r) => r.query === 'actor portfolio tips' && r.demand === 60), 'own impressions are the demand when no volume is known');
-  assert.deepEqual(res.noDemand.map((r) => r.query), ['casting call saigon'], 'a suggestion without demand data is listed, not scored as 0');
+  assert.deepEqual(res.noDemand.map((r) => r.query), ['flower call lyon'], 'a suggestion without demand data is listed, not scored as 0');
   assert.ok(res.warnings.some((w) => /bing\.json: failed/.test(w) && /NOT used/.test(w)), 'a failed source is said, and its 0 is not used');
   assert.ok(!res.strengthen.concat(res.newPages).some((r) => r.demand === 0));
 });
 
 test('merge: the more reliable method wins; keywords.json mapping lifts fit; unverified is carried', () => {
   const collected = [
-    readCollected(vols([{ keyword: 'talent scout', volume: 9999 }], { method: 'screenshot' }), 'shot.json'),
-    readCollected(vols([{ keyword: 'talent scout', volume: 480 }], { method: 'export' }), 'exp.json'),
+    readCollected(vols([{ keyword: 'bouquet maker', volume: 9999 }], { method: 'screenshot' }), 'shot.json'),
+    readCollected(vols([{ keyword: 'bouquet maker', volume: 480 }], { method: 'export' }), 'exp.json'),
     readCollected(vols([{ keyword: 'voice actors', volume: 90 }], { method: 'screenshot' }), 'shot2.json'),
   ];
   const res = merge(collected, { pages, base: B, targets: [{ query: 'voice actors', page: '/' }] });
-  assert.equal(res.newPages.find((r) => r.query === 'talent scout').demand, 480, 'export beats screenshot reading');
+  assert.equal(res.newPages.find((r) => r.query === 'bouquet maker').demand, 480, 'export beats screenshot reading');
   const voice = res.strengthen.find((r) => r.query === 'voice actors');
   assert.equal(voice.fit, 0.75);
   assert.equal(voice.page, B, "the root normalises to the origin");
@@ -72,9 +72,9 @@ test('merge: the more reliable method wins; keywords.json mapping lifts fit; unv
 });
 
 test('merge: periods are not summed, the latest wins; unknown positions are said; Google volume beats Bing', () => {
-  const q = (end, impr, pos) => readCollected(gsc([{ query: 'casting saigon', impressions: impr, position: pos }], { period: { start: end.slice(0, 8) + '01', end } }), `gsc-${end}.json`);
+  const q = (end, impr, pos) => readCollected(gsc([{ query: 'flowers lyon', impressions: impr, position: pos }], { period: { start: end.slice(0, 8) + '01', end } }), `gsc-${end}.json`);
   const res = merge([q('2026-11-30', 300, 9), q('2026-10-31', 900, 20)], { pages, base: B });
-  const row = res.strengthen.concat(res.newPages).find((r) => r.query === 'casting saigon');
+  const row = res.strengthen.concat(res.newPages).find((r) => r.query === 'flowers lyon');
   assert.equal(row.demand, 300, 'November alone, not October plus November');
   assert.equal(row.position, 9);
   const noTable = merge([readCollected(vols([{ keyword: 'voice over studio', volume: 100 }]), 'v.json')], { pages, base: B });
@@ -86,35 +86,35 @@ test('merge: periods are not summed, the latest wins; unknown positions are said
   assert.equal(both.newPages[0].demand, 300, 'Bing volumes are lower: a Google source wins even read from the page');
 });
 
-test('merge: accents are kept apart (Vietnamese "ca" and "cá" are different queries)', () => {
-  const res = merge([readCollected(gsc([{ query: 'ca', impressions: 10, position: 1 }]), 'g.json'), readCollected(vols([{ keyword: 'cá', volume: 900 }, { keyword: 'má', volume: 5 }, { keyword: 'ma', volume: 7 }]), 'v.json')], { pages, base: B });
+test('merge: accents are kept apart (French "ou" and "où" are different queries)', () => {
+  const res = merge([readCollected(gsc([{ query: 'ou', impressions: 10, position: 1 }]), 'g.json'), readCollected(vols([{ keyword: 'où', volume: 900 }, { keyword: 'là', volume: 5 }, { keyword: 'la', volume: 7 }]), 'v.json')], { pages, base: B });
   const all = res.strengthen.concat(res.newPages);
-  assert.equal(all.find((r) => r.query === 'ca').demand, 10);
-  assert.equal(all.find((r) => r.query === 'cá').demand, 900);
-  assert.equal(all.filter((r) => r.query === 'ma' || r.query === 'má').length, 2);
+  assert.equal(all.find((r) => r.query === 'ou').demand, 10);
+  assert.equal(all.find((r) => r.query === 'où').demand, 900);
+  assert.equal(all.filter((r) => r.query === 'la' || r.query === 'là').length, 2);
 });
 
-test('merge, real-data fixes (the owner site, anonymised, 2026-12-02): owner exclusions, glued words', () => {
-  const site = [{ loc: `${B}/`, status: 200, title: 'Casting Agency Across Asia', h1: 'Casting' }, { loc: `${B}/guides/self-tape`, status: 200, title: 'Self-tape guide for actors', h1: 'Self-tape' }];
-  const c = [readCollected(gsc([{ query: 'die casting southeast asia', impressions: 60, position: 45, page: `${B}/` }, { query: 'selftape', impressions: 5, position: 70 }]), 'g.json')];
+test('merge, real-data fixes (an invented florist site): owner exclusions, glued words', () => {
+  const site = [{ loc: `${B}/`, status: 200, title: 'Flower Shop Across Europe', h1: 'Flowers' }, { loc: `${B}/guides/self-tape`, status: 200, title: 'Self-tape guide for actors', h1: 'Self-tape' }];
+  const c = [readCollected(gsc([{ query: 'flower power plant europe', impressions: 60, position: 45, page: `${B}/` }, { query: 'selftape', impressions: 5, position: 70 }]), 'g.json')];
   const before = merge(c, { pages: site, base: B });
-  assert.equal(before.strengthen[0].query, 'die casting southeast asia', 'without an exclusion the foundry query comes first: the score has no sense of intent');
-  const after = merge(c, { pages: site, base: B, exclude: ['Die Casting'] });
-  assert.ok(!after.strengthen.concat(after.newPages).some((r) => r.query.includes('die casting')));
-  assert.deepEqual(after.excluded, ['die casting southeast asia'], 'and the exclusion is listed, not silent');
+  assert.equal(before.strengthen[0].query, 'flower power plant europe', 'without an exclusion the power-plant query comes first: the score has no sense of intent');
+  const after = merge(c, { pages: site, base: B, exclude: ['Power Plant'] });
+  assert.ok(!after.strengthen.concat(after.newPages).some((r) => r.query.includes('power plant')));
+  assert.deepEqual(after.excluded, ['flower power plant europe'], 'and the exclusion is listed, not silent');
   assert.equal(after.strengthen.find((r) => r.query === 'selftape')?.page, `${B}/guides/self-tape`, '"selftape" finds the "Self-tape" page');
 });
 
 test('keywords merge CLI: reproducible byte for byte from saved JSON, and uses the rank snapshot when nothing is collected', async () => {
   const data = mkdtempSync(join(tmpdir(), 'seo-loop-kw-'));
   mkdirSync(join(data, 'collected'));
-  writeFileSync(join(data, 'collected', 'gsc.json'), JSON.stringify(gsc([{ query: 'casting agency saigon', impressions: 300, position: 12 }, { query: 'b', impressions: 3, position: 2 }])));
-  writeFileSync(join(data, 'collected', 'kp.json'), JSON.stringify(vols([{ keyword: 'casting agency saigon', volume: 1000 }])));
+  writeFileSync(join(data, 'collected', 'gsc.json'), JSON.stringify(gsc([{ query: 'flower shop lyon', impressions: 300, position: 12 }, { query: 'b', impressions: 3, position: 2 }])));
+  writeFileSync(join(data, 'collected', 'kp.json'), JSON.stringify(vols([{ keyword: 'flower shop lyon', volume: 1000 }])));
   writeFileSync(join(data, 'audit-latest.json'), JSON.stringify({ summary: { base: B }, pages }));
   await run(process.execPath, [S + 'keywords.mjs', 'merge', '--data', data, '--out', join(data, 'o1.json')]);
   const { stdout } = await run(process.execPath, [S + 'keywords.mjs', 'merge', '--data', data, '--out', join(data, 'o2.json')]);
   assert.equal(readFileSync(join(data, 'o1.json'), 'utf8'), readFileSync(join(data, 'o2.json'), 'utf8'));
-  assert.match(stdout, /casting agency saigon \| 580 \| 1000/);
+  assert.match(stdout, /flower shop lyon \| 580 \| 1000/);
 
   const snapOnly = mkdtempSync(join(tmpdir(), 'seo-loop-kw-'));
   mkdirSync(join(snapOnly, 'snapshots'));
@@ -147,7 +147,7 @@ before(async () => {
       }
       if (req.url.startsWith('/dfs500')) return res.writeHead(500).end('oops');
       if (req.url.startsWith('/dfsdrop')) return req.socket.destroy(); // processed, maybe billed, no answer
-      if (req.url.startsWith('/dfs')) return res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({ status_code: 20000, cost: 0.09, tasks: [{ status_code: 20000, result: [{ keyword: 'casting agency', search_volume: 320 }, { keyword: 'rare thing', search_volume: null }] }] }));
+      if (req.url.startsWith('/dfs')) return res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({ status_code: 20000, cost: 0.09, tasks: [{ status_code: 20000, result: [{ keyword: 'flower shop', search_volume: 320 }, { keyword: 'rare thing', search_volume: null }] }] }));
       res.writeHead(404).end();
     });
   });
@@ -158,15 +158,15 @@ after(() => server?.close());
 
 test('suggest: refused without --online; stops at a 429 and says partial, never inventing rows', async () => {
   const data = mkdtempSync(join(tmpdir(), 'seo-loop-sg-'));
-  await assert.rejects(run(process.execPath, [S + 'keywords.mjs', 'suggest', '--seeds', 'casting', '--data', data]), (e) => e.code === 1 && /--online/.test(e.stderr));
+  await assert.rejects(run(process.execPath, [S + 'keywords.mjs', 'suggest', '--seeds', 'flowers', '--data', data]), (e) => e.code === 1 && /--online/.test(e.stderr));
   assert.equal(hits.length, 0);
   const t0 = Date.now();
-  const err = await run(process.execPath, [S + 'keywords.mjs', 'suggest', '--seeds', 'casting, limited, after', '--online', '--api', `${base}/ac`, '--allow-private', '--delay', 'abc', '--data', data]).then(() => null, (e) => e);
+  const err = await run(process.execPath, [S + 'keywords.mjs', 'suggest', '--seeds', 'flowers, limited, after', '--online', '--api', `${base}/ac`, '--allow-private', '--delay', 'abc', '--data', data]).then(() => null, (e) => e);
   assert.ok(Date.now() - t0 >= 1400, 'an unreadable --delay falls back to the 1.5 s floor, not to no delay');
   assert.equal(err?.code, 3);
   const saved = JSON.parse(readFileSync(join(data, 'collected', 'suggestions.json'), 'utf8'));
   assert.equal(saved.status, 'partial');
-  assert.deepEqual(saved.rows.map((r) => r.suggestion), ['casting near me', 'casting price']);
+  assert.deepEqual(saved.rows.map((r) => r.suggestion), ['flowers near me', 'flowers price']);
   assert.ok(!hits.some((h) => h.url.includes('q=after')), 'no request after a 429');
   const consent = await run(process.execPath, [S + 'keywords.mjs', 'suggest', '--seeds', 'consent, later', '--online', '--api', `${base}/ac`, '--allow-private', '--data', data]).then(() => null, (e) => e);
   assert.equal(consent?.code, 3);
@@ -182,7 +182,7 @@ test('dataforseo: off by default, no cap refused, cap checked before the call, d
     return p;
   };
   const env = { ...process.env, DATAFORSEO_LOGIN: 'me', DATAFORSEO_PASSWORD: 'pw' };
-  const args = (c, extra = []) => [S + 'dataforseo.mjs', '--config', c, '--keywords', 'casting agency, rare thing', '--location-code', '2704', '--language-code', 'vi', '--api', `${base}/dfs`, '--allow-private', ...extra];
+  const args = (c, extra = []) => [S + 'dataforseo.mjs', '--config', c, '--keywords', 'flower shop, rare thing', '--location-code', '2250', '--language-code', 'fr', '--api', `${base}/dfs`, '--allow-private', ...extra];
   const before = hits.length;
   await assert.rejects(run(process.execPath, args(conf(null), ['--yes']), { env }), (e) => e.code === 1 && /disabled/.test(e.stderr));
   await assert.rejects(run(process.execPath, args(conf({ enabled: true }), ['--yes']), { env }), (e) => e.code === 1 && /spending cap/.test(e.stderr));
@@ -198,7 +198,7 @@ test('dataforseo: off by default, no cap refused, cap checked before the call, d
   assert.equal(hits.length, before + 1);
   assert.equal(hits.at(-1).auth, 'Basic ' + Buffer.from('me:pw').toString('base64'));
   const vol = JSON.parse(readFileSync(join(data, 'collected', 'volumes-dataforseo.json'), 'utf8'));
-  assert.deepEqual(vol.rows, [{ keyword: 'casting agency', volume: 320 }], 'a null volume is left out, not saved as 0');
+  assert.deepEqual(vol.rows, [{ keyword: 'flower shop', volume: 320 }], 'a null volume is left out, not saved as 0');
   assert.equal(JSON.parse(readFileSync(join(data, 'dataforseo-ledger.json'), 'utf8')).spentUsd, 0.09);
   await assert.rejects(run(process.execPath, args(capped, ['--yes']), { env }), (e) => e.code === 2 && /would pass the cap/.test(e.stderr), 'the ledger makes the second run cross the cap');
   assert.equal(hits.length, before + 1);
@@ -206,7 +206,7 @@ test('dataforseo: off by default, no cap refused, cap checked before the call, d
   const data2 = mkdtempSync(join(tmpdir(), 'seo-loop-dfs-'));
   const c2 = join(data2, 'c.json');
   writeFileSync(c2, JSON.stringify({ site: B, dataDir: data2, dataforseo: { enabled: true, maxSpendUsd: 1 } }));
-  const a2 = (api) => [S + 'dataforseo.mjs', '--config', c2, '--keywords', 'x', '--location-code', '2704', '--language-code', 'vi', '--api', api, '--allow-private', '--yes'];
+  const a2 = (api) => [S + 'dataforseo.mjs', '--config', c2, '--keywords', 'x', '--location-code', '2250', '--language-code', 'fr', '--api', api, '--allow-private', '--yes'];
   await assert.rejects(run(process.execPath, a2(`${base}/dfs500`), { env }), (e) => e.code === 3);
   assert.equal(JSON.parse(readFileSync(join(data2, 'dataforseo-ledger.json'), 'utf8')).spentUsd, 0.09, 'an error without a reported cost may still be billed: the estimate is counted');
   await assert.rejects(run(process.execPath, a2('https://evil.example/v3'), { env }), (e) => e.code === 1 && /local tests only/.test(e.stderr), 'credentials never go to another host');

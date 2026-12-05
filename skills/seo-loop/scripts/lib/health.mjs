@@ -52,7 +52,7 @@ const W = {
   IMG_HEAVY: [2, 2], TARGET_NOT_SEEN: [2, 3], RANK_DROP: [2, 2], LINK_LOST: [2, 2], THIN: [2, 3],
   TITLE_LENGTH: [1, 1], DESC_LENGTH: [1, 1], HSTS_MISSING: [1, 1], IMG_NO_ALT: [1, 1], IMG_NO_DIMENSIONS: [1, 1],
 };
-const weightOf = (code, sev, custom = {}) => {
+export const weightOf = (code, sev, custom = {}) => {
   const c = Object.hasOwn(custom, code) ? custom[code] : null;
   if (Array.isArray(c) && c.length === 2 && c.every((n) => Number.isFinite(n) && n > 0)) return c;
   return Object.hasOwn(W, code) ? W[code] : sev === 'error' ? [2, 2] : [1, 2];
@@ -91,7 +91,7 @@ export function rankFindings(cur, prev, targets = []) {
     const before = new Map((prev.queries || []).map((x) => [fold(String(x.q)), x]));
     for (const x of qs) {
       const b = before.get(fold(String(x.q)));
-      if (b && x.impr >= 10 && pos(x) && pos(b) && pos(x) - pos(b) >= 5) out.push(F('warn', 'RANK_DROP', '', `"${x.q}": position ${pos(b).toFixed(1)} to ${pos(x).toFixed(1)} (${x.impr} impressions)`));
+      if (b && x.impr >= 10 && pos(x) && pos(b) && pos(x) - pos(b) >= 5) out.push(F('warn', 'RANK_DROP', '', `"${x.q}": position ${pos(b).toFixed(1)} to ${pos(x).toFixed(1)} (${x.impr} impressions)`, { query: x.q }));
     }
   }
   return out;
@@ -115,7 +115,7 @@ export function servedPageFindings(rows, targets = [], base) {
     const [top, impr] = [...by].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))[0];
     const own = by.get(want) || 0;
     if (top !== want && impr > own)
-      out.push(F('warn', 'RANK_WRONG_PAGE', t.page, `"${safe(t.query, 120)}": Search Console shows ${safe(top, 200)} (${impr} impressions), not the target ${safe(want, 200)} (${own}). Link the target from the page Google picked, or make that page the target`));
+      out.push(F('warn', 'RANK_WRONG_PAGE', t.page, `"${safe(t.query, 120)}": Search Console shows ${safe(top, 200)} (${impr} impressions), not the target ${safe(want, 200)} (${own}). Link the target from the page Google picked, or make that page the target`, { query: t.query }));
   }
   return out;
 }
