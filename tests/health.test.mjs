@@ -197,7 +197,7 @@ test('proposeTargets: Search Console query first, page text second, planned page
   assert.match(t[0].check, /no demand known/);
   assert.equal(pageQuery({ title: 'Web design in Hanoi | Example Co', h1: '' }), 'web design in hanoi');
   assert.equal(pageQuery({ title: `Hiring Guide ${String.fromCodePoint(0x2014)} Example`, h1: 'A headline' }), 'hiring guide');
-  assert.equal(pageQuery({ title: 'Casting in Asia: Vietnam, Thailand, China | Brand', h1: 'Casting in Asia.' }), 'casting in asia');
+  assert.equal(pageQuery({ title: 'Flowers in Europe: Germany, Spain, Italy | Brand', h1: 'Flowers in Europe.' }), 'flowers in europe');
   assert.equal(pageQuery({ title: 'Home', h1: 'Websites for small companies' }), 'websites for small companies');
   assert.equal(pageQuery({ title: 'Home', h1: 'A very long heading that has far more than eight words in it' }), 'home');
 });

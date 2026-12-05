@@ -23,32 +23,32 @@ test('bug 8: a form or a chat page is not called thin, an ordinary short page st
   assert.equal(thinCheck(`${B}/a`, 10, '<script>const s = "<form>";</script><!-- <textarea> -->', R)[0].code, 'THIN');
   assert.equal(thinCheck(`${B}/guides`, 174, '<main><p>short</p></main>', R)[0].code, 'THIN');
   assert.deepEqual(thinCheck(`${B}/long`, 300, '', R), []);
-  // The other half of the report ("vietnamese" not found in "Vietnam") was not a bug: the 5-letter stem matches both ways.
-  assert.ok(wordHit(wordsOf('Casting in Vietnam'), 'vietnamese'));
-  assert.ok(wordHit(wordsOf('Vietnamese actors'), 'vietnam'));
-  const { issues } = keywordChecks({ ok: { targets: [{ query: 'vietnamese casting', page: '/', status: 'live' }] } }, [{ loc: `${B}/`, title: 'Flower Shop Across Europe', h1: 'The role properly cast.' }], B, 'seo/keywords.json');
-  assert.equal(issues[0].code, 'KEYWORD_NOT_IN_TITLE_H1', 'a title with no Vietnam word at all is still reported');
+  // The other half of the report ("german" not found in "Germany") was not a bug: the 5-letter stem matches both ways.
+  assert.ok(wordHit(wordsOf('Flowers in Germany'), 'german'));
+  assert.ok(wordHit(wordsOf('German florists'), 'germany'));
+  const { issues } = keywordChecks({ ok: { targets: [{ query: 'german flowers', page: '/', status: 'live' }] } }, [{ loc: `${B}/`, title: 'Flower Shop Across Europe', h1: 'The role properly cast.' }], B, 'seo/keywords.json');
+  assert.equal(issues[0].code, 'KEYWORD_NOT_IN_TITLE_H1', 'a title with no Germany word at all is still reported');
 });
 
 test('bug 9: Google serving another page than the target is reported', () => {
   const targets = [
-    { query: 'casting vietnam', page: '/casting-vietnam', status: 'live' },
-    { query: 'casting thailand', page: '/casting-thailand', status: 'live' },
+    { query: 'flowers germany', page: '/flowers-germany', status: 'live' },
+    { query: 'flowers spain', page: '/flowers-spain', status: 'live' },
     { query: 'self tape', page: '/guides/self-tape', status: 'live' },
     { query: 'draft idea', page: '/x', status: 'idea' },
   ];
   const rows = [
-    { query: 'casting vietnam', page: `${B}/`, impressions: 10, position: 6.8 },
-    { query: 'Casting  Vietnam', page: `${B}/casting-vietnam`, impressions: 2, position: 9 },
-    { query: 'casting thailand', page: `${B}/casting-thailand`, impressions: 5, position: 6 },
+    { query: 'flowers germany', page: `${B}/`, impressions: 10, position: 6.8 },
+    { query: 'Flowers  Germany', page: `${B}/flowers-germany`, impressions: 2, position: 9 },
+    { query: 'flowers spain', page: `${B}/flowers-spain`, impressions: 5, position: 6 },
     { query: 'self tape', impressions: 42, position: 50 }, // no page column: says nothing about which page
     { query: 'draft idea', page: `${B}/`, impressions: 9 },
-    { query: 'casting vietnam hanoi', page: `${B}/`, impressions: 99 }, // another query, not a match
+    { query: 'flowers germany berlin', page: `${B}/`, impressions: 99 }, // another query, not a match
   ];
   const f = servedPageFindings(rows, targets, B);
   assert.equal(f.length, 1, JSON.stringify(f));
   assert.equal(f[0].code, 'RANK_WRONG_PAGE');
-  assert.equal(f[0].url, '/casting-vietnam');
+  assert.equal(f[0].url, '/flowers-germany');
   assert.match(f[0].msg, /\(10 impressions\).*\(2\)/);
   // It lands on pillar 9 and turns it amber.
   const c = card({ rank: { ok: true, at: '2026-12-01T00:00:00Z', issues: f } }, { now: Date.parse('2026-12-04T00:00:00Z') });
