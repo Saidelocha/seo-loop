@@ -248,3 +248,7 @@ test('health keeps the fact questions the drafts step added (the page is not emp
   await run(process.execPath, [join(S, 'health.mjs'), ...base, '--now', '2026-12-05T13:00:00.000Z'], { cwd: d });
   assert.ok(JSON.parse(readFileSync(join(data, 'decisions-open.json'), 'utf8')).offers.some((o) => o.id === 'fact:q-years'));
 });
+
+test('review: a short word outside the quote is refused too ("no" changes the meaning)', () => {
+  assert.match(chk({ ...GOOD, lines: [L('No cast widgets in three steps', 'file', 'content/guide.md', 'cast a widget in three steps')] }).problems.join(), /words not in the quoted source/);
+});

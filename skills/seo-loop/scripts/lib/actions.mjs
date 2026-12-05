@@ -19,7 +19,11 @@ const SAFE = new Set(['TITLE_MISSING', 'TITLE_LENGTH', 'DESC_MISSING', 'DESC_LEN
 const OWNER = /^(AUTHOR_|BYLINE_|SOURCES_|DATE_|LEAD_MISSING|LINK_LOST|PSI_|NOT_HTTPS|HSTS_|NO_COMPRESSION|HTML_HEAVY|BLOCKING_SCRIPTS|IMG_HEAVY|ROBOTS_MISSING|HTTP_NOT_REDIRECTED|MIXED_CONTENT)/;
 const TIER = { signal: 0, unverified: 1, weak: 2 };
 const qKey = (s) => String(s).normalize('NFC').toLowerCase().replace(/\s+/g, ' ').trim();
-const ids = (f) => [f.key, f.judgeId, f.code].filter(Boolean); // most specific first
+// A query finding is its own action: rank drops have no page, so the key alone would merge every query into one.
+export const keyOf = (f) => (QUERY_CODES.has(f.code) && f.query ? `${f.code}|${f.query}|${f.url || ''}` : f.key);
+const ids = (f) => [keyOf(f), f.judgeId, f.code].filter(Boolean); // most specific first
+// What a "keep" on a judge question was taken on: the question still unverified. A later refusal is another measurement.
+export const questionMeasure = (id) => createHash('sha256').update(`question|${id}|unverified`).digest('hex').slice(0, 12);
 const day = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s) && Number.isFinite(Date.parse(s));
 
 // A fingerprint of what a decision was taken on: the pages and the messages (which carry the figures).
@@ -68,16 +72,18 @@ export function buildActions({ findings = [], queries = [], judge = null, counci
   const reopened = new Map();
   const groups = new Map();
   for (const f of live) {
-    const e = ids(f).map((i) => entries.get(i)).find(Boolean);
-    if (e && (!e.measure || e.measure === measureOf(live.filter((g) => ids(g).includes(e.id))))) {
+    const cands = ids(f).map((i) => entries.get(i)).filter(Boolean);
+    const holds = (c) => (c.measure ? c.measure === measureOf(live.filter((g) => ids(g).includes(c.id))) : !(f.judgeId && c.id === f.judgeId));
+    const e = cands.find(holds);
+    if (e) {
       const book = e.answer === 'go' && e.source === 'page' ? goQ : decided;
       const d = book.get(e.id) || { id: e.id, code: f.code, answer: e.answer, date: e.date, source: e.source, count: 0, measured: Boolean(e.measure) };
       d.count += 1;
       book.set(e.id, d);
       continue;
     }
-    if (e) reopened.set(f.code, e);
-    const id = QUERY_CODES.has(f.code) ? f.key : f.judgeId || f.code;
+    if (cands.length) reopened.set(f.code, cands[0]);
+    const id = QUERY_CODES.has(f.code) ? keyOf(f) : f.judgeId || f.code;
     const g = groups.get(id) || { id, code: f.code, pillar: f.pillar, severity: f.severity, fs: [] };
     if (f.severity === 'error') g.severity = 'error';
     g.fs.push(f);
@@ -99,7 +105,7 @@ export function buildActions({ findings = [], queries = [], judge = null, counci
       else [reliability, key, args] = ['unverified', 'judge-one', { p: v ? v.p : '?' }];
     } else if (QUERY_CODES.has(g.code) && f.query) {
       const x = vol.get(qKey(f.query));
-      if (!x) [reliability, key, args] = ['unverified', 'no-volume', {}];
+      if (!x || !Number.isFinite(x.impr)) [reliability, key, args] = ['unverified', 'no-volume', {}];
       else {
         why = safe(`${f.msg}. Search Console: ${x.impr} impressions at position ${Number.isFinite(x.pos) ? x.pos.toFixed(1) : 'unknown'}.`, 300);
         [reliability, key, args] = [x.impr < min ? 'weak' : 'signal', x.impr < min ? 'under-min' : 'over-min', { impr: x.impr, min }];
@@ -120,13 +126,13 @@ export function buildActions({ findings = [], queries = [], judge = null, counci
   for (const v of judge?.verdicts || []) {
     if (v.verdict !== 'unverified' || !items.has(v.id)) continue;
     const it = items.get(v.id);
-    if (entries.has(v.id)) {
+    if (entries.has(v.id) && (!entries.get(v.id).measure || entries.get(v.id).measure === questionMeasure(v.id))) {
       const e = entries.get(v.id);
       (e.answer === 'go' && e.source === 'page' ? goQ : decided).set(v.id, { id: v.id, code: v.check, answer: e.answer, date: e.date, source: e.source, count: 1, measured: false });
       continue;
     }
     const n = Number.isInteger(v.answers) ? v.answers : 1;
-    actions.push({ id: v.id, kind: 'question', code: v.check, pillar: it.pillar, severity: 'question', who: 'decide', reliability: 'unverified', reliabilityKey: 'question', reliabilityArgs: {}, reliabilityWhy: en('rel.question'), why: safe(`the judge answered ${Number.isFinite(v.p) ? v.p : 'with no single value'} (${n} answer${n > 1 ? 's' : ''}) to "${it.question}" for ${v.page}: not a pass, not a refusal`, 300), count: 1, urls: [v.page], msg: safe(it.question, 200), impact: 1, effort: 1, score: 1 });
+    actions.push({ id: v.id, kind: 'question', code: v.check, pillar: it.pillar, severity: 'question', who: 'decide', reliability: 'unverified', qm: questionMeasure(v.id), reliabilityKey: 'question', reliabilityArgs: {}, reliabilityWhy: en('rel.question'), why: safe(`the judge answered ${Number.isFinite(v.p) ? v.p : 'with no single value'} (${n} answer${n > 1 ? 's' : ''}) to "${it.question}" for ${v.page}: not a pass, not a refusal`, 300), count: 1, urls: [v.page], msg: safe(it.question, 200), impact: 1, effort: 1, score: 1 });
   }
   const sev = (a) => (a.severity === 'error' ? 0 : 1);
   actions.sort((a, b) => TIER[a.reliability] - TIER[b.reliability] || b.score - a.score || sev(a) - sev(b) || b.count - a.count || (a.id < b.id ? -1 : 1));

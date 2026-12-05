@@ -2,19 +2,19 @@
 // Everything read back from the page is data: an answer counts only for an offered id, with one of two words and a real date.
 import { createHash } from 'node:crypto';
 import { safe } from './html.mjs';
-import { measureOf } from './actions.mjs';
+import { measureOf, keyOf } from './actions.mjs';
 
 export const OPTIONS = ['keep', 'go'];
 export const FACT_MAX = 500;
 export const docIdOf = (id) => `d${createHash('sha256').update(String(id)).digest('hex').slice(0, 10)}`;
-const ids = (f) => [f.key, f.judgeId, f.code].filter(Boolean);
+const ids = (f) => [keyOf(f), f.judgeId, f.code].filter(Boolean);
 
 // One offer per action the owner must decide. measure = fingerprint of what is on offer (findings carry their message
 // here; the saved card does not), so the answer comes back into question only if the measurement changes.
 export function offersOf(actions, findings = []) {
   return actions.filter((a) => a.who === 'decide').map((a) => {
     const scope = a.kind === 'finding' ? findings.filter((f) => (f.severity === 'error' || f.severity === 'warn') && ids(f).includes(a.id)) : [];
-    return { id: a.id, docId: docIdOf(a.id), kind: a.kind, code: a.code, title: safe(a.why || a.msg || a.code, 300), ...(scope.length ? { measure: measureOf(scope) } : {}), options: [...OPTIONS] };
+    return { id: a.id, docId: docIdOf(a.id), kind: a.kind, code: a.code, title: safe(a.why || a.msg || a.code, 300), ...(scope.length ? { measure: measureOf(scope) } : a.qm ? { measure: a.qm } : {}), options: [...OPTIONS] };
   });
 }
 

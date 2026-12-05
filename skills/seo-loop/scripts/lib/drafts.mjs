@@ -48,7 +48,7 @@ export function checkDraft(d, { read, facts = new Map(), guard = [], entity = nu
     if (!norm(src).includes(norm(s.quote))) return bad(`${at}: the quote is not in ${s.kind} "${safe(s.ref, 80)}"`);
     // The sentence may only use the quote's own words and figures: a quote is a proof, not a pass.
     const qw = words(s.quote);
-    const strange = [...words(text)].filter((w) => w.length > 2 && !qw.has(w));
+    const strange = [...words(text)].filter((w) => !qw.has(w));
     if (strange.length) bad(`${at}: words not in the quoted source: ${safe(strange.slice(0, 5).join(', '), 80)}`);
     const qf = figures(s.quote);
     for (const n of figures(text)) if (!qf.has(n)) bad(`${at}: the figure "${n}" is not in the quoted source`);

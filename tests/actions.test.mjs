@@ -195,3 +195,42 @@ test('dashboard and alert: who acts, why and how reliable; decided items folded 
   assert.match(t, /KEYWORD_NOT_IN_TITLE_H1 \[decide, weak\]/);
   assert.match(t, /1 already decided/);
 });
+
+// Council review (refutation): two defects that broke "noise is marked weak" and "a decision returns when the data changes".
+import { offersOf as offersOfRv } from '../skills/seo-loop/scripts/lib/answers.mjs';
+test('review: every query is its own action, so one noisy query never rates another', () => {
+  const drop = (q) => ({ severity: 'warn', code: 'RANK_DROP', url: '', msg: `"${q}" fell`, pillar: 4, key: 'RANK_DROP|', source: 'rank', query: q });
+  const queries = [{ q: 'big', impr: 5000, pos: 3 }, { q: 'tiny', impr: 12, pos: 3 }];
+  for (const order of [['big', 'tiny'], ['tiny', 'big']]) {
+    const r = buildActions({ findings: order.map(drop), queries });
+    assert.equal(r.actions.length, 2);
+    assert.deepEqual(Object.fromEntries(r.actions.map((a) => [a.why.match(/"(\w+)"/)[1], a.reliability])), { big: 'signal', tiny: 'weak' });
+  }
+  const dec = buildActions({ findings: [drop('big'), drop('tiny')], queries, register: parseRegister({ decisions: [{ id: 'RANK_DROP|big|', answer: 'keep', date: '2026-12-05', source: 'owner' }] }) });
+  assert.deepEqual(dec.actions.map((a) => a.id), ['RANK_DROP|tiny|'], 'a decision on one query does not cover the other');
+});
+
+test('review: a "keep" on a middling judge answer never hides a later clear refusal', () => {
+  const item = { id: 'Q1', check: 'LEAD_ANSWERS', pillar: 10, question: 'Does it answer?' };
+  const mid = buildActions({ judge: { items: [item], verdicts: [{ id: 'Q1', verdict: 'unverified', p: 0.5, answers: 1, page: 'https://example.com/g', check: 'LEAD_ANSWERS' }] } });
+  const offer = offersOfRv(mid.actions, [])[0];
+  assert.equal(offer.id, 'Q1');
+  assert.match(offer.measure, /^[0-9a-f]{12}$/, 'a question is offered with the measure it was asked on');
+  const register = parseRegister({ decisions: [{ id: 'Q1', answer: 'keep', date: '2026-12-05', source: 'page', measure: offer.measure }] });
+  assert.equal(buildActions({ judge: { items: [item], verdicts: [{ id: 'Q1', verdict: 'unverified', p: 0.5, answers: 1, page: 'https://example.com/g', check: 'LEAD_ANSWERS' }] }, register }).actions.length, 0, 'still middling: the answer stands');
+  const refusal = { severity: 'warn', code: 'JUDGE_REFUSED', url: 'https://example.com/g', msg: 'refused p=0.02', pillar: 10, key: 'JUDGE_REFUSED|https://example.com/g', source: 'content', judgeId: 'Q1' };
+  const after = buildActions({ findings: [refusal], judge: { items: [item], verdicts: [{ id: 'Q1', verdict: 'refuse', p: 0.02, answers: 3 }] }, register });
+  assert.equal(after.actions.length, 1);
+  assert.equal(after.decided.length, 0);
+  const noMeasure = buildActions({ findings: [refusal], judge: { items: [item], verdicts: [{ id: 'Q1', verdict: 'refuse', p: 0.02, answers: 3 }] }, register: parseRegister({ decisions: [{ id: 'Q1', answer: 'keep', date: '2026-11-01', source: 'owner' }] }) });
+  assert.equal(noMeasure.actions.length, 1, 'an entry without a measure, reached through the question id, does not hide a refusal either');
+});
+
+test('review: a query row with no impression figure is unverified, and a stale specific entry does not shadow a valid general one', () => {
+  const kw = { severity: 'warn', code: 'KEYWORD_NOT_IN_TITLE_H1', url: 'https://example.com/a', msg: 'no keyword', pillar: 2, key: 'KEYWORD_NOT_IN_TITLE_H1|https://example.com/a', source: 'audit', query: 'tiny' };
+  assert.equal(buildActions({ findings: [kw], queries: [{ q: 'tiny' }] }).actions[0].reliability, 'unverified');
+  const tl = { severity: 'warn', code: 'TITLE_LENGTH', url: 'https://example.com/u1', msg: 'title long', pillar: 2, key: 'TITLE_LENGTH|https://example.com/u1', source: 'audit' };
+  const r = buildActions({ findings: [tl], register: parseRegister({ decisions: [{ id: 'TITLE_LENGTH|https://example.com/u1', answer: 'keep', date: '2026-11-01', source: 'owner', measure: 'stale0000000' }, { id: 'TITLE_LENGTH', answer: 'keep', date: '2026-11-02', source: 'owner' }] }) });
+  assert.equal(r.actions.length, 0);
+  assert.equal(r.decided.length, 1);
+});
