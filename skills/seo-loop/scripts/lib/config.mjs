@@ -1,7 +1,7 @@
 // Shared option and config loading. A flag beats the config file; the config file beats the profile; the profile
 // beats the defaults. Profiles are small JSON files in skills/seo-loop/profiles/, meant to be copied and edited.
 import { readFileSync, existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, dirname, resolve } from 'node:path';
 import { LANGS } from './i18n.mjs';
 
 export function argOpt(argv, key, fallback) {
@@ -81,6 +81,8 @@ export function loadConfig(argv) {
     backlinks: file.backlinks || join(dataDir, 'backlinks.json'),
     entity: file.entity || join(dataDir, 'entity.md'),
     loop: file.loop || null, // LOOP.md: the run's own settings (loop.fixes.classes says which safe fixes it may make)
+    configDir: path ? dirname(resolve(path)) : process.cwd(), // the project folder: drafts may quote files under it only
+    tasks: file.tasks || null, // optional: the project has a task manager (tasks.mjs export)
     checks: file.checks || [], // paths of your own check modules (see ADAPT.md)
     claimGuard: file.claimGuard || profile.claimGuard || null,
     notify: file.notify || null, // the loop's alert: { "channel": "telegram", "chatId": "..." }; the token comes from the environment only (notify.mjs)

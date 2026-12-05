@@ -91,6 +91,32 @@ permission to the scheduled task themselves; this file never grants it. Without 
 If any of this fails, say so in the run record (`loop-run.json`, step `page`, `ok: false`) and in the alert: the local
 dashboard is still written. Never retry in a loop.
 
+## Drafts: texts, research, articles, backlinks, tasks
+Beyond the safe fixes, the run may write drafts. A draft is never a claim the run made up: it is a JSON file in
+`seo/drafts/<id>.json` in which **every sentence names its source and quotes it**:
+`{ "id", "type": "text" | "article" | "backlink", "target", "lines": [{ "text", "source": { "kind": "file" | "data" | "fact", "ref", "quote" } }], "needs": [{ "id", "question" }] }`
+(`file` = a project file, `data` = a measurement in `seo/`, `fact` = something the owner typed on the page). Then
+`node $SL/scripts/drafts.mjs check`: it refuses a sentence with no source, a quote that is not in its source, a figure
+the quote does not contain (a sentence may only use the words and whole figures of its quote), a claim-guard hit, a path outside the project, through a symlink, in a dot-file or dot-folder, or in the drafts folder itself. A fact only answers the exact question it was asked. `listing.verified` is the writer's word: the owner still opens the listing before sending. It writes
+`seo/drafts-latest.json` (`ready`, `draft` = waiting for a fact, `refused`) and adds each unanswered `need` to the page as a
+text box. What the owner types comes back through `answers.mjs apply` into `seo/facts.json`; the next run may then quote it.
+Run it after the last `health.mjs` of the run (health rewrites the page's questions).
+- **Text corrections** (needs a `go` in the card's `go` list, or a class in `loop.fixes.classes`): titles, descriptions, leads,
+  near-duplicate pages. `type: "text"` with `field` and `before`. The change goes on the fixes branch; commit the draft file
+  with it. Only from the page's own text and the project's sources: never a fact, a number or a name that is not quoted.
+- **Research** is done by `health.mjs` itself: `seo/research-latest.json` lists, each month, the queries with real demand
+  and no target page, and the target pages within reach of page 1 (position 8 to 20). Figures only, from Search Console.
+- **New articles** (`type: "article"`): pick the top `no-page` sheet (measured demand, at least `rules.minImpressions`).
+  Write the plan and only the copy that needs no fact of the business. Every fact only the owner has (people, productions,
+  delays, local rules) is a `need`, never a guess. With an unanswered need the article stays a draft.
+- **Backlinks** (`type: "backlink"`): find targets by reading public pages and opening each listing (`verified: true`, a
+  public https page, never an e-mail address). Add the target to `seo/backlinks.json`, write the message in
+  `seo/outreach/<id>.md` marked NOT SENT (`claims.mjs lint` as SKILL.md section 5), and the draft with `"notSent": true`.
+  The owner sends it. The run never does.
+- **Tasks** (only if the config has a `tasks` section, `{ "dueDays": 7 }`): `node $SL/scripts/tasks.mjs export` writes
+  `seo/tasks-latest.json`, a task with a due date for each action the owner must do or decide. File them in the project's
+  task manager with the connector the scheduled task was given, and nothing else.
+
 ## The judge step
 
 1. Read the `judge` list of `seo/content-latest.json`, written by step 3 of this run. `content.mjs` failed, or the

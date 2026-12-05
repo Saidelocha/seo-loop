@@ -73,7 +73,7 @@ const pageUrl = (() => {
   const u = argOpt(argv, 'url', null) ?? read(join(cfg.dataDir, 'page.json'))?.url;
   return typeof u === 'string' && u.length < 300 && /^https:\/\/[^\s<>"']+$/.test(u) ? u : '';
 })();
-const text = message(card, { fixes: read(join(cfg.dataDir, 'fixes-latest.json')), run: read(join(cfg.dataDir, 'loop-run.json')), now, dashboard: pageUrl || (existsSync(dash) ? resolve(dash) : '') });
+const text = message(card, { fixes: read(join(cfg.dataDir, 'fixes-latest.json')), run: read(join(cfg.dataDir, 'loop-run.json')), drafts: read(join(cfg.dataDir, 'drafts-latest.json')), now, dashboard: pageUrl || (existsSync(dash) ? resolve(dash) : '') });
 if (!text) die(2, `No report card under ${HDIR}: run health.mjs first. Nothing was sent.`);
 console.log(text);
 if (!argv.includes('--send')) {

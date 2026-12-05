@@ -36,7 +36,7 @@ const STATES = ['healthy', 'thin', 'problem', 'unmeasured'];
 const LIST = 6; // rows shown per block before "+N more"
 
 // online: { offers } adds the answer buttons and the one script (the page is then published as a private artifact); without it the page has no script at all.
-export function render(cards, { fixes = null, run = null, max = 12, lang = 'en', online = null } = {}) {
+export function render(cards, { fixes = null, run = null, max = 12, lang = 'en', online = null, drafts = null, research = null } = {}) {
   const list = (cards || []).filter((c) => c && c.pillars && c.site).sort((a, b) => (a.at < b.at ? -1 : 1));
   if (!list.length) return null;
   const L = Object.hasOwn(DICT, lang) ? lang : 'en';
@@ -59,6 +59,7 @@ export function render(cards, { fixes = null, run = null, max = 12, lang = 'en',
     const q = a.kind === 'question' ? 'answer.q' : 'answer';
     return `<p class="ans">${['keep', 'go'].map((x) => `<button type="button" data-doc="${esc(o.docId)}" data-id="${esc(o.id)}" data-answer="${x}" aria-pressed="false">${T(`${q}.${x}`)}</button>`).join('')}</p>`;
   };
+  const factRows = [...offers.values()].filter((o) => o.kind === 'fact').map((o) => `<li class="act"><p class="why">${esc(o.title)}</p><textarea data-fact="${esc(o.docId)}" maxlength="500" rows="3" placeholder="${T('answer.fact.ph')}"></textarea><p class="ans"><button type="button" data-doc="${esc(o.docId)}" data-id="${esc(o.id)}" data-answer="text" aria-pressed="false">${T('answer.fact.save')}</button></p></li>`);
   const row = (a) => {
     const rel = ['signal', 'weak', 'unverified'].includes(a.reliability) ? a.reliability : null;
     const reason = rel ? tr(`rel.${a.reliabilityKey}`, a.reliabilityArgs || {}) : '';
@@ -82,7 +83,12 @@ export function render(cards, { fixes = null, run = null, max = 12, lang = 'en',
       + `<ul class="plain">${fx.items.map((i) => `<li><strong>${esc(i.finding)}</strong> <code>${esc(path(i.url, site))}</code>: ${esc(i.change)}${i.file ? ` <span class="muted">(${esc(i.file)})</span>` : ''}</li>`).join('')}</ul>`;
   const queued = acts.filter((a) => a.who === 'claude');
   const goHtml = (cur.go || []).length ? `<p class="muted" style="margin-top:16px">${T('go.queued')}</p><ul class="plain">${cur.go.map((g) => `<li><strong>${esc(g.code)}</strong>: ${T('go.item', { day: esc(g.date) })}</li>`).join('')}</ul>` : '';
-  const doneHtml = fixHtml + goHtml + (queued.length ? `<p class="muted" style="margin-top:16px">${T('fixes.queued')}</p>${rows(queued)}` : '');
+  const dr = Array.isArray(drafts?.drafts) ? drafts.drafts.filter((d) => d && typeof d === 'object') : [];
+  const nOf = (st) => dr.filter((d) => d.status === st).length;
+  const draftHtml = dr.length ? `<p class="muted" style="margin-top:16px">${T('drafts.title')} ${T('drafts.line', { ready: nOf('ready'), wait: nOf('draft'), bad: nOf('refused') })}</p><ul class="plain">${dr.slice(0, LIST).map((d) => `<li><strong>${esc(d.id)}</strong> (${esc(d.type)}): ${Object.hasOwn(DICT.en, `drafts.status.${d.status}`) ? T(`drafts.status.${d.status}`) : esc(d.status)}${d.status === 'refused' && d.problems?.[0] ? ` <span class="muted">(${esc(d.problems[0])})</span>` : ''}</li>`).join('')}</ul>` : '';
+  const fiches = Array.isArray(research?.fiches) ? research.fiches.filter((f) => f && typeof f === 'object') : [];
+  const researchHtml = fiches.length ? `<p class="muted" style="margin-top:16px">${T('research.title')} ${fiches.length}</p><ul class="plain">${fiches.slice(0, 3).map((f) => `<li><strong>${esc(f.query)}</strong> (${Object.hasOwn(DICT.en, `research.${f.kind}`) ? T(`research.${f.kind}`) : esc(f.kind)}): ${esc(f.why)}</li>`).join('')}</ul>` : '';
+  const doneHtml = fixHtml + goHtml + draftHtml + researchHtml + (queued.length ? `<p class="muted" style="margin-top:16px">${T('fixes.queued')}</p>${rows(queued)}` : '');
   const decide = acts.filter((a) => a.who === 'decide');
   const todo = acts.filter((a) => a.who === 'owner');
   const decidedHtml = (cur.decided || []).length
@@ -133,7 +139,7 @@ ${CSS}
 ${council}${runNote}
 <div class="blocks">
 ${block('done', fx?.status === 'ready' ? fx.items.length : 0, 'done.hint', doneHtml)}
-${block('decide', decide.length, 'decide.hint', (online ? '<p id="answers-note" class="muted" role="status"></p>' : '') + rows(decide))}
+${block('decide', decide.length + factRows.length, 'decide.hint', (online ? '<p id="answers-note" class="muted" role="status"></p>' : '') + rows(decide) + (factRows.length ? `<ul class="list">${factRows.join('')}</ul>` : ''))}
 ${block('todo', todo.length, 'todo.hint', rows(todo))}
 </div>
 ${decidedHtml ? `<div class="sec">${decidedHtml}</div>` : ''}

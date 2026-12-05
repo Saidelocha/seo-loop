@@ -9,7 +9,7 @@ export const LIMIT = 4096; // Telegram sendMessage: "1-4096 characters after ent
 const DAY = 86400000;
 // card: the newest saved card. run: the loop's record of this run (LOOP.md). A card older than maxCardDays is not this
 // run's: the message then says the run produced no card, never repeats old colours as news.
-export function message(card, { fixes = null, run = null, dashboard = '', top = 3, now = Date.now(), maxCardDays = 2 } = {}) {
+export function message(card, { fixes = null, run = null, drafts = null, dashboard = '', top = 3, now = Date.now(), maxCardDays = 2 } = {}) {
   if (!card?.pillars || !card.site) return null;
   const site = card.site;
   const short = (s, n = 160) => safe(String(s ?? '').split(site).join(''), n);
@@ -38,6 +38,8 @@ export function message(card, { fixes = null, run = null, dashboard = '', top = 
   if (fx?.status === 'ready') L.push(`Fixes ready: ${fx.items.length} on branch ${short(fx.branch, 80)}. Nothing is pushed: read the diff, then push or drop it.`);
   else if (fx?.status === 'failed') L.push(`The fix step failed: ${short(fx.error, 120)}. Nothing was changed.`);
   else if (fx?.status === 'none') L.push('No safe fix to prepare this time.');
+  const dl = Array.isArray(drafts?.drafts) ? drafts.drafts : [];
+  if (dl.length) L.push(`Drafts: ${dl.filter((d) => d.status === 'ready').length} ready, ${dl.filter((d) => d.status === 'draft').length} waiting for your facts, ${dl.filter((d) => d.status === 'refused').length} refused.`);
   if (dashboard) L.push(`Dashboard: ${dashboard}`);
   const text = L.join('\n');
   return text.length > LIMIT ? `${text.slice(0, LIMIT - 20)}\n[cut at 4096 chars]` : text;

@@ -116,6 +116,10 @@ not counting the site itself or `rules.ownSites`), **problems** (a finding) or *
 verifiers have run after the newest measurement and their results are saved in `seo/council.json` (`council.md`), the
 card says **VERDICT WITHHELD**: say that to the owner in those words, never "all green".
 
+Drafts (text changes, articles, backlink messages) are JSON files where every sentence quotes its source: `drafts.mjs check`
+refuses what it cannot trace and turns missing facts into text boxes on the page. Research sheets (`research-latest.json`)
+and owner tasks (`tasks.mjs export`, only with a `tasks` section) complete it: `LOOP.md`, "Drafts".
+
 ## 7. LOOP: the same, every month, on its own
 `LOOP.md` is the whole monthly run for a scheduled task: collect (only what `loop.collect` lists), measure, judge (only the one `loop.judge` names), council,
 safe fixes on a separate branch (never pushed), `dashboard.mjs` (a static page, `seo/dashboard.html`, with the history)

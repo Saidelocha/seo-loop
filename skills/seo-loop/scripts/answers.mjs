@@ -37,9 +37,18 @@ if (existsSync(regFile)) {
   try { reg = json(regFile); } catch (e) { die(1, `decisions.json: ${safe(e.message, 120)}: left untouched, fix it first.`); }
   if (!reg || !Array.isArray(reg.decisions)) die(1, 'decisions.json is not a register ({ "decisions": [ ... ] }): left untouched.');
 } else reg = { version: 1, decisions: [] };
+const factsFile = join(D, 'facts.json');
+let facts = { version: 1, facts: [] };
+if (existsSync(factsFile)) {
+  try { facts = json(factsFile); } catch (e) { die(1, `facts.json: ${safe(e.message, 120)}: left untouched, fix it first.`); }
+  if (!facts || !Array.isArray(facts.facts)) die(1, 'facts.json is not { "facts": [ ... ] }: left untouched.');
+}
 const list = (Array.isArray(raw) ? raw : raw?.documents || raw?.docs || []).map((x) => (x && typeof x.data === 'object' && x.data ? x.data : x));
-const r = applyAnswers(reg, Array.isArray(open.offers) ? open.offers : [], list, { now });
-if (r.applied.length) writeFileSync(regFile, JSON.stringify(r.register, null, 1) + '\n');
+const r = applyAnswers(reg, Array.isArray(open.offers) ? open.offers : [], list, { now, facts });
+if (r.applied.length) {
+  writeFileSync(regFile, JSON.stringify(r.register, null, 1) + '\n');
+  writeFileSync(factsFile, JSON.stringify(r.facts, null, 1) + '\n');
+}
 console.log(`${r.applied.length} applied, ${r.ignored.length} ignored.`);
 for (const a of r.applied) console.log(`+ ${safe(a.id, 80)}: ${a.answer} (${a.date})`);
 for (const i of r.ignored) console.log(`- ${i}`);

@@ -17,14 +17,28 @@ export const SCRIPT = `(async () => {
     b.classList.toggle('on', on);
   });
   const rows = (s) => (Array.isArray(s) ? s : (s && s.docs) || []);
-  const show = (s) => rows(s).forEach((d) => { const v = typeof d.data === 'function' ? d.data() : d.data; if (v && typeof v.answer === 'string') mark(d.id, v.answer); });
+  const area = (doc) => [...document.querySelectorAll('textarea[data-fact]')].find((a) => a.dataset.fact === doc) || null;
+  const show = (s) => rows(s).forEach((d) => {
+    const v = typeof d.data === 'function' ? d.data() : d.data;
+    if (!v || typeof v.answer !== 'string') return;
+    mark(d.id, v.answer);
+    const a = area(d.id);
+    if (a && v.answer === 'text' && typeof v.text === 'string' && !a.value) a.value = v.text;
+  });
   try { const c = db.collection('answers'); if (c.onSnapshot) c.onSnapshot(show); else show(await c.get()); } catch (e) { say(L.failed || ''); }
   btns.forEach((b) => b.addEventListener('click', async () => {
     const id = b.dataset.id;
     if (!data.offers.some((o) => o.id === id && o.docId === b.dataset.doc)) return;
+    const extra = {};
+    if (b.dataset.answer === 'text') {
+      const a = area(b.dataset.doc);
+      const v = a ? a.value.replace(/\\s+/g, ' ').trim() : '';
+      if (!v) return;
+      extra.text = v.slice(0, 500);
+    }
     b.disabled = true;
     try {
-      await db.doc('answers/' + b.dataset.doc).set({ id: id, answer: b.dataset.answer, at: new Date().toISOString() });
+      await db.doc('answers/' + b.dataset.doc).set({ id: id, answer: b.dataset.answer, at: new Date().toISOString(), ...extra });
       mark(b.dataset.doc, b.dataset.answer);
       say((L.sent || '').replace('{answer}', b.dataset.answer));
     } catch (e) { say(L.failed || ''); }

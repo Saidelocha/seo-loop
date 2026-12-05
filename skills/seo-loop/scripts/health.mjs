@@ -14,6 +14,7 @@ import { loadConfig, argOpt } from './lib/config.mjs';
 import { safe, norm } from './lib/html.mjs';
 import { buildActions, parseRegister } from './lib/actions.mjs';
 import { offersOf } from './lib/answers.mjs';
+import { researchOf } from './lib/research.mjs';
 import { stateOf } from './lib/pillars-state.mjs';
 import { fewSources } from './lib/linksites.mjs';
 import { card, councilStatus, diff, psiFindings, rankFindings, servedPageFindings, linkFindings, dateOk, PILLARS } from './lib/health.mjs';
@@ -218,7 +219,8 @@ if (!argv.includes('--no-save')) {
   mkdirSync(HDIR, { recursive: true });
   writeFileSync(join(HDIR, `${at.replace(/[:.]/g, '-')}.json`), JSON.stringify(snap, null, 1) + '\n');
   writeFileSync(join(D, 'health-latest.md'), md);
+  writeFileSync(join(D, 'research-latest.json'), JSON.stringify({ version: 1, at, site, fiches: researchOf({ queries: rankQueries, targets: Array.isArray(targets) ? targets : [], min: cfg.rules.minImpressions }) }, null, 1) + '\n');
   // What the online page may ask (answers.mjs accepts nothing else): one offer per decision, with the measure it is offered on.
-  writeFileSync(join(D, 'decisions-open.json'), JSON.stringify({ version: 1, at, site, offers: offersOf(plan.actions, res.findings) }, null, 1) + '\n');
+  writeFileSync(join(D, 'decisions-open.json'), JSON.stringify({ version: 1, at, site, offers: [...offersOf(plan.actions, res.findings), ...(Array.isArray(read(join(D, 'decisions-open.json')).ok?.offers) ? read(join(D, 'decisions-open.json')).ok.offers.filter((o) => o?.kind === 'fact') : [])] }, null, 1) + '\n');
   console.log(`Saved: ${join(HDIR, `${at.replace(/[:.]/g, '-')}.json`)} and ${join(D, 'health-latest.md')}`);
 }

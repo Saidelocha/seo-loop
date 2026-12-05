@@ -33,7 +33,7 @@ const read = (p) => {
 };
 let cards = existsSync(HDIR) ? readdirSync(HDIR).filter((f) => f.endsWith('.json')).sort().map((f) => read(join(HDIR, f))).filter(Boolean) : [];
 if (cfg.site) cards = cards.filter((c) => String(c.site).replace(/\/$/, '') === cfg.site);
-const opts = { lang: cfg.lang, fixes: read(join(D, 'fixes-latest.json')), run: read(join(D, 'loop-run.json')), max };
+const opts = { lang: cfg.lang, fixes: read(join(D, 'fixes-latest.json')), run: read(join(D, 'loop-run.json')), drafts: read(join(D, 'drafts-latest.json')), research: read(join(D, 'research-latest.json')), max };
 const html = render(cards, opts);
 if (!html) {
   console.error(`No report card under ${HDIR}: run health.mjs first.`);
@@ -44,7 +44,7 @@ writeFileSync(out, html);
 console.log(`Dashboard: ${out}`);
 if (argv.includes('--online')) {
   const open = read(join(D, 'decisions-open.json'));
-  const offers = open && String(open.site).replace(/\/$/, '') === String(cards.at(-1).site).replace(/\/$/, '') && Array.isArray(open.offers) ? open.offers.filter((o) => o && typeof o.id === 'string' && typeof o.docId === 'string' && OPTIONS.every((x) => o.options?.includes(x))) : [];
+  const offers = open && String(open.site).replace(/\/$/, '') === String(cards.at(-1).site).replace(/\/$/, '') && Array.isArray(open.offers) ? open.offers.filter((o) => o && typeof o.id === 'string' && typeof o.docId === 'string' && (OPTIONS.every((x) => o.options?.includes(x)) || (o.kind === 'fact' && o.options?.length === 1 && o.options[0] === 'text'))) : [];
   const on = join(D, 'dashboard-online.html');
   writeFileSync(on, render(cards, { ...opts, online: { offers } }));
   console.log(`Online page: ${on} (${offers.length} question(s) to answer)`);
