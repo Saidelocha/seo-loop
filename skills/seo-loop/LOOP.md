@@ -43,8 +43,13 @@ yes to it in words, during ADAPT.md step 6. Anything not listed is asked for in 
    `{ "site", "at", "steps": [{ "step": "audit", "ok": true }, { "step": "psi", "ok": false, "error": "quota" }, { "step": "collect" }] }`.
    `ok: true` done, `ok: false` failed (with the reason), no `ok` skipped. The dashboard and the alert print it: a failed
    step must never look like a clean month.
-2. **Collect** (if `loop.collect`). Use only the browser named there. If it is not open or not connected, do not use
-   another one: skip, and say so in the alert. Read what `reads` lists, as COLLECT.md describes, into
+2. **Collect** (if `loop.collect`). Collection is what makes the loop worth running: never skip it out of caution.
+   Use only the browser named there, and find it by what it reports, not by its display name: a browser tool often
+   lists "Browser 1", "Browser 2". Open a page in each connected browser and read `navigator.userAgentData.brands`
+   (and the user agent); a browser the config excludes (say "never Google Chrome": its brands hold "Google Chrome") is
+   never used. Collect in the first one that answers and is not excluded, and record which one and its brands in
+   `loop-run.json`. Only when none fits (none connected, none answers, all excluded) is the step `ok: false`, with the
+   reason first in the alert: a failure, never a quiet skip. Read what `reads` lists, as COLLECT.md describes, into
    `seo/collected/`. A login wall, a check or an error: save the file as `failed`, go on with the rest.
 3. **Measure**, no browser, in this order. A script that fails does not stop the run: note it and go on.
    `node $SL/scripts/audit.mjs`, `node $SL/scripts/psi.mjs` (skip if the config says so), `node $SL/scripts/content.mjs`,
