@@ -1,0 +1,3 @@
+{ "targets": [
+  { "id": "own-1", "name": "Owner's other site", "kind": "own", "url": "https://other-owned.example.net/", "verified": true, "status": "live", "linkUrl": "https://other-owned.example.net/x", "linked": true, "lastChecked": "2026-12-04" }
+] }

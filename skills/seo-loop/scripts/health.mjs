@@ -12,6 +12,7 @@ import { readFileSync, writeFileSync, existsSync, readdirSync, mkdirSync, statSy
 import { join } from 'node:path';
 import { loadConfig, argOpt } from './lib/config.mjs';
 import { safe, norm } from './lib/html.mjs';
+import { buildActions, parseRegister } from './lib/actions.mjs';
 import { card, councilStatus, diff, psiFindings, rankFindings, servedPageFindings, linkFindings, dateOk, PILLARS } from './lib/health.mjs';
 
 const argv = process.argv.slice(2);
@@ -81,12 +82,16 @@ if (k.ok && typeof k.ok === 'object') {
   sources.keywords = { ok: true, at: mtime(cfg.keywords), issues: iss };
 } else fail('keywords', k.missing ? 'no keywords.json: run keywords.mjs targets' : k.error || 'keywords.json is not an object');
 // rankings
+let rankQueries = []; // the queries behind the rank source: their impressions say how far a finding about one can be trusted
 const snapDir = join(D, 'snapshots');
 const snaps = existsSync(snapDir) ? readdirSync(snapDir).filter((f) => /^\d{4}-\d{2}-\d{2}\.json$/.test(f)).sort() : [];
 if (snaps.length) {
   const cur = read(join(snapDir, snaps.at(-1)));
   const prev = snaps.length > 1 ? read(join(snapDir, snaps.at(-2))).ok : null;
-  if (Array.isArray(cur.ok?.queries) && cur.ok.queries.length) sources.rank = { ok: true, at: `${snaps.at(-1).slice(0, 10)}T00:00:00Z`, issues: rankFindings(cur.ok, prev, targets) };
+  if (Array.isArray(cur.ok?.queries) && cur.ok.queries.length) {
+    sources.rank = { ok: true, at: `${snaps.at(-1).slice(0, 10)}T00:00:00Z`, issues: rankFindings(cur.ok, prev, targets) };
+    rankQueries = cur.ok.queries;
+  }
   else fail('rank', `${snaps.at(-1)}: ${cur.error || 'no query in the snapshot'}`);
 }
 // Search Console queries collected from the browser (COLLECT.md): used when newer than the last snapshot. Rows split by
@@ -130,6 +135,7 @@ if (qFiles.length) {
     const iss = [...rankFindings(cur, before ? asSnap(before.j) : null, targets), ...servedPageFindings(j.rows, targets, site)];
     if (j.status === 'partial') iss.push({ severity: 'info', code: 'GSC_QUERIES_PARTIAL', url: '', msg: `${f}: partial collection (${safe(j.error || 'no reason given', 120)})` });
     sources.rank = { ok: true, at, issues: iss };
+    rankQueries = cur.queries;
   }
 }
 // off-page
@@ -154,12 +160,19 @@ if (!Object.values(sources).some((s) => s.ok)) {
 
 const weights = cfg.rules.actionWeights && typeof cfg.rules.actionWeights === 'object' ? cfg.rules.actionWeights : {};
 const res = card(sources, { judge, now, maxAgeDays, weights, top });
-const council = councilStatus(read(join(D, 'council.json')).ok || null, sources, now);
+const councilFile = read(join(D, 'council.json')).ok || null;
+const council = councilStatus(councilFile, sources, now);
+// What the owner already decided (decisions.json) and what the judge and the council said: actions that say who acts, why, how reliable.
+const dec = read(join(D, 'decisions.json'));
+const plan = buildActions({
+  findings: res.findings, queries: rankQueries, judge, council: councilFile, register: parseRegister(dec.ok ?? null, dec.error ?? null),
+  opts: { minImpressions: cfg.rules.minImpressions, fixClasses: cfg.loop?.fixes?.classes, who: cfg.rules.actionWho, weights },
+});
 const at = new Date(now).toISOString();
 const snap = {
   version: 1, at, site,
   sources: Object.fromEntries(Object.entries(sources).map(([n, s]) => [n, { ok: s.ok, at: s.at || null, error: s.error || null }])),
-  pillars: res.pillars, actions: res.actions, council,
+  pillars: res.pillars, actions: plan.actions, decided: plan.decided, dropped: plan.dropped, notes: plan.notes, council,
   findings: res.findings.map(({ severity, code, url, pillar, key, source }) => ({ severity, code, url, pillar, key, source })),
 };
 const HDIR = join(D, 'health');
@@ -175,10 +188,17 @@ else L.push(`VERDICT WITHHELD: council ${council.status} (${safe(council.detail,
 L.push('', '| # | pillar | colour | errors | warnings | notes |', '|---|---|---|---|---|---|');
 for (const [n, x] of Object.entries(res.pillars))
   L.push(`| ${n} | ${x.name} | ${ICON[x.colour]} | ${x.errors} | ${x.warnings} | ${safe(x.notes.join('; '), 300).replace(/\|/g, '/')} |`);
-L.push('', `## Best ${top} actions (impact over effort: rough priors, not measurements; override in rules.actionWeights)`);
-if (!res.actions.length) L.push('None above info.');
-for (const [i, x] of res.actions.entries())
-  L.push(safe(`${i + 1}. ${x.code} (${PILLARS[x.pillar]}, ${x.severity}, ${x.count} finding(s), impact ${x.impact} / effort ${x.effort}): ${x.msg}${x.urls[0] ? ` [${x.urls[0].replace(site, '') || '/'}]` : ''}`, 400));
+L.push('', `## Actions: ${Math.min(top, plan.actions.length)} of ${plan.actions.length} (who acts, why, how reliable; order = reliability, then impact over effort, rough priors: override in rules.actionWeights)`);
+if (!plan.actions.length) L.push('None above info.');
+for (const [i, x] of plan.actions.slice(0, top).entries())
+  L.push(safe(`${i + 1}. ${x.code} [${x.who}, ${x.reliability}] (${PILLARS[x.pillar]}, ${x.count} finding(s)): ${x.why} (${x.reliabilityWhy})${x.urls[0] ? ` [${x.urls[0].replace(site, '') || '/'}]` : ''}`, 500));
+if (plan.actions.length > top) L.push(`... ${plan.actions.length - top} more in the saved card (--top ${plan.actions.length} to list them).`);
+if (plan.decided.length) {
+  L.push('', `## Decided (${plan.decided.length}): not actions unless the measurement changes`);
+  for (const d of plan.decided) L.push(safe(`- ${d.code} (${d.count}): ${d.answer} (${d.source}, ${d.date})${d.measured ? '' : ' [no measurement recorded: stands until removed from decisions.json]'}`, 400));
+}
+for (const d of plan.dropped) L.push(safe(`Left out by the refutation verifier: ${d.code}: ${d.reason}`, 300));
+for (const n of plan.notes) L.push(safe(n, 300));
 L.push('', `## Since the last card${prev ? ` (${safe(String(prev.at).slice(0, 10), 10)})` : ''}`);
 if (prev && prev.site !== site) L.push(`The previous card is for ${safe(prev.site, 80)}: not compared.`);
 for (const l of change.lines) L.push(safe(l.startsWith('+') || l.startsWith('-') ? `${l[0]} ${l.slice(2).replace(site, '')}` : l, 300));

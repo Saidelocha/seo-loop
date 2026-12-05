@@ -3,7 +3,7 @@
 import { norm, wordHit, wordsOf } from './html.mjs';
 import { parseRobots } from './robots.mjs';
 
-const I = (severity, code, url, msg) => ({ severity, code, url, msg });
+const I = (severity, code, url, msg, extra = {}) => ({ severity, code, url, msg, ...extra });
 
 // THIN counts words, and a form, a chat or a tool page says little by design. Such a page is not judged by word count:
 // one whose path is listed in rules.thinSkip (exact path, or everything under it), or one whose HTML holds a <form> or a
@@ -41,7 +41,7 @@ export function keywordChecks(kw, pages, base, file) {
     }
     const hay = wordsOf(`${p.title} ${p.h1}`);
     const missing = wordsOf(t.query).filter((w) => w.length > 2 && !wordHit(hay, w));
-    if (missing.length) issues.push(I('warn', 'KEYWORD_NOT_IN_TITLE_H1', t.page, `"${t.query}": title and h1 lack ${missing.join(', ')}`));
+    if (missing.length) issues.push(I('warn', 'KEYWORD_NOT_IN_TITLE_H1', t.page, `"${t.query}": title and h1 lack ${missing.join(', ')}`, { query: t.query }));
     coverage.push({ query: t.query, page: t.page, inSitemap: true, missing });
   }
   return { issues, coverage };

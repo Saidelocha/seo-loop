@@ -30,8 +30,9 @@ export function message(card, { fixes = null, run = null, dashboard = '', top = 
   const acts = (card.actions || []).slice(0, top);
   if (acts.length) {
     L.push('', 'Best actions:');
-    acts.forEach((a, i) => L.push(`${i + 1}. ${short(a.code, 40)} (${PILLARS[a.pillar] || a.pillar}): ${short(a.msg)}${a.urls?.[0] ? ` [${short(a.urls[0], 80)}]` : ''}`));
+    acts.forEach((a, i) => L.push(a.who ? `${i + 1}. ${short(a.code, 40)} [${short(a.who, 10)}, ${short(a.reliability, 12)}] (${PILLARS[a.pillar] || a.pillar}): ${short(a.why)}${a.urls?.[0] ? ` [${short(a.urls[0], 80)}]` : ''}` : `${i + 1}. ${short(a.code, 40)} (${PILLARS[a.pillar] || a.pillar}): ${short(a.msg)}${a.urls?.[0] ? ` [${short(a.urls[0], 80)}]` : ''}`));
   }
+  if (card.decided?.length) L.push(`${card.decided.length} already decided by you: not listed.`);
   const fx = fixesFor(fixes, card);
   L.push('');
   if (fx?.status === 'ready') L.push(`Fixes ready: ${fx.items.length} on branch ${short(fx.branch, 80)}. Nothing is pushed: read the diff, then push or drop it.`);

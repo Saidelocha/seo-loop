@@ -73,6 +73,7 @@ export function loadConfig(argv) {
     keywords: file.keywords || join(dataDir, 'keywords.json'),
     backlinks: file.backlinks || join(dataDir, 'backlinks.json'),
     entity: file.entity || join(dataDir, 'entity.md'),
+    loop: file.loop || null, // LOOP.md: the run's own settings (loop.fixes.classes says which safe fixes it may make)
     checks: file.checks || [], // paths of your own check modules (see ADAPT.md)
     claimGuard: file.claimGuard || profile.claimGuard || null,
     notify: file.notify || null, // the loop's alert: { "channel": "telegram", "chatId": "..." }; the token comes from the environment only (notify.mjs)

@@ -100,8 +100,14 @@ cannot prove. Query with demand and no page: new page below.
 `node $SL/scripts/health.mjs` (no network) reads everything above and gives each pillar a colour from its own findings:
 red, amber, green, or "not measured" (never green). Partly measured (a source missing, stale over 35 days or undated,
 an audit cut short, a check not run, a judge question not asked or unverified) is amber at best, never green. Rankings come from the newer of the last `rank.mjs` snapshot and the last `collected/gsc-queries-*.json` (COLLECT.md): no export needed once the queries are collected.
-It lists the five best actions by impact over effort (rough priors; the owner can set `rules.actionWeights`), and what
-changed since the last card (a finding counts as fixed only if its pillar was measured both times). Until the three
+Each action says **who acts** (`claude`: a safe fix the run makes alone, only for classes in `loop.fixes.classes`; `decide`: the
+owner picks; `owner`: the owner does it), **why** (with the figure) and **how reliable**: `signal`, `weak` (a query under
+`rules.minImpressions`, default 200), or `unverified` (a lone or middling judge answer, an open refutation, no volume
+figure). Order: signal, unverified, weak, then impact over effort (rough priors; `rules.actionWeights`). What the owner
+already answered lives in `seo/decisions.json`: `{ "decisions": [{ "id", "answer", "date", "source", "measure"? }] }`, `id`
+being a finding code, one finding (`CODE|url`) or a judge question id. A decided finding is listed under "Decided", not
+as an action, and comes back only if its pages or figures change (the `measure` fingerprint; an entry without one
+stands until removed). Never decide for the owner: write an entry only from an answer they gave. The card also shows what changed since the last card (a finding counts as fixed only if its pillar was measured both times). Until the three
 verifiers have run after the newest measurement and their results are saved in `seo/council.json` (`council.md`), the
 card says **VERDICT WITHHELD**: say that to the owner in those words, never "all green".
 

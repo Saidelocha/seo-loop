@@ -57,7 +57,10 @@ export function render(cards, { fixes = null, run = null, max = 12 } = {}) {
       return `<td title="${esc(`${LABEL[col]}${p ? `: ${p.errors || 0} error(s), ${p.warnings || 0} warning(s)` : ''}`)}"><span class="dot ${col}"></span><span class="sr">${LABEL[col]}</span></td>`;
     }).join('') + '</tr>').join('\n');
 
-  const actions = (cur.actions || []).map((a) => `<li><strong>${esc(a.code)}</strong> <span class="muted">(${esc(PILLARS[a.pillar] || a.pillar)}, ${esc(a.severity)}, ${Number(a.count) || 0} finding(s), impact ${esc(a.impact)} / effort ${esc(a.effort)})</span><br>${esc(a.msg)}${a.urls?.[0] ? ` <code>${esc(path(a.urls[0], site))}</code>` : ''}</li>`).join('\n');
+  const tag = (cls, t) => `<span class="tag ${cls}">${esc(t)}</span>`;
+  const actions = (cur.actions || []).slice(0, 12).map((a) => (a.who ? `<li><strong>${esc(a.code)}</strong> ${tag('who', a.who)} ${tag(`rel ${a.reliability === 'signal' ? 'signal' : 'doubt'}`, a.reliability)}<br>${esc(a.why)} <span class="muted">(${esc(a.reliabilityWhy)})</span>${a.urls?.[0] ? ` <code>${esc(path(a.urls[0], site))}</code>` : ''}</li>` : `<li><strong>${esc(a.code)}</strong> <span class="muted">(${esc(PILLARS[a.pillar] || a.pillar)}, ${esc(a.severity)}, ${Number(a.count) || 0} finding(s), impact ${esc(a.impact)} / effort ${esc(a.effort)})</span><br>${esc(a.msg)}${a.urls?.[0] ? ` <code>${esc(path(a.urls[0], site))}</code>` : ''}</li>`)).join('\n');
+  const decided = (cur.decided || []).length
+    ? `<details><summary>Decided (${cur.decided.length}): not actions unless the measurement changes</summary><ul>${cur.decided.map((d) => `<li><strong>${esc(d.code)}</strong> (${Number(d.count) || 0}): ${esc(d.answer)} <span class="muted">(${esc(d.source)}, ${esc(d.date)})</span></li>`).join('')}</ul></details>` : '';
 
   const change = prev ? diff(prev, cur).lines : ['First card: nothing to compare.'];
   const changeHtml = change.map((l) => `<li class="${l.startsWith('+') ? 'up' : l.startsWith('-') ? 'down' : ''}">${esc(l.replace(site, ''))}</li>`).join('\n');
@@ -94,7 +97,7 @@ main{max-width:1100px;margin:0 auto;padding:24px 16px 48px}h1{margin:0 0 4px;fon
 .state .dot{margin-right:6px}.scroll{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:8px}
 table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
 th[scope=row]{text-align:left;font-weight:500}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-ol,ul{padding-left:20px}li{margin:6px 0}code{font-size:13px;word-break:break-all}.up{color:var(--red)}.down{color:var(--green)}.bad{color:var(--red)}
+ol,ul{padding-left:20px}li{margin:6px 0}code{font-size:13px;word-break:break-all}.tag{display:inline-block;padding:0 7px;border-radius:9px;border:1px solid var(--line);font-size:12px}.tag.signal{border-color:var(--green)}.tag.doubt{border-color:var(--amber);color:var(--amber)}summary{cursor:pointer}.up{color:var(--red)}.down{color:var(--green)}.bad{color:var(--red)}
 </style></head><body><main>
 <h1>SEO health: ${esc(site)}</h1>
 <p class="muted">Last card ${day(cur.at)}, ${mine.length} card(s) in the history. Built by seo-loop from the files in this folder; nothing is sent anywhere.</p>
@@ -103,8 +106,9 @@ ${council}
 ${rn?.bad.length ? `<p class="banner warn">This run (${day(rn.at)}): ${rn.bad.map((b) => `${esc(b.step)} ${b.status}${b.error ? ` (${esc(b.error)})` : ''}`).join('; ')}. The pillars these steps feed show older data or none.</p>` : ''}
 <h2>Fixes ready</h2>
 ${fixHtml}
-<h2>Best actions</h2>
+<h2>Actions</h2>
 ${actions ? `<ol>${actions}</ol>` : '<p class="muted">None above info.</p>'}
+${decided}
 <h2>The pillars</h2>
 <div class="grid">
 ${tiles}

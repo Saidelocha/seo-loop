@@ -99,6 +99,10 @@ measurement. Write it after the three have reported, with their own words in `no
 }
 ```
 
+The refutation entry may carry `"broke": [{ "id": "NEAR_DUPLICATE", "reason": "...", "status": "open" | "refuted" }]`, `id`
+being a finding code, `CODE|url`, or a judge question id: an `open` one lowers that action to `unverified`, a
+`refuted` one takes it out of the actions and prints the reason.
+
 `result` is one of `confirmed`, `refuted`, `fixed`, `unverified`, `could not run`, one entry per role. A refuted or
 unverified result is still a council run: the card shows it as it is, it does not turn it into a pass. "could not run"
 is not a run: the verdict stays withheld until that verifier runs. `at` is an ISO date (2026-12-03T14:00:00Z).
