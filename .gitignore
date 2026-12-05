@@ -1,0 +1,18 @@
+node_modules/
+.DS_Store
+# a project's own measurements, never part of this repository
+seo/audit-latest.json
+seo/snapshots/
+seo-loop.config.json
+seo/content-latest.json
+seo/collected/
+seo/health/
+seo/health-latest.md
+seo/keywords-proposed.json
+seo/opportunities.json
+seo/psi-latest.json
+seo/council.json
+seo/dashboard.html
+seo/fixes-latest.json
+seo/collected/raw/
+seo/loop-run.json

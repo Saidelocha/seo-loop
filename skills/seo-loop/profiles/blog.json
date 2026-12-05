@@ -1,0 +1,7 @@
+{
+  "_note": "Content site. Longer pages, and articles under /blog must carry Article or BlogPosting structured data. Change the path to match your site.",
+  "rules": {
+    "thin": 600,
+    "requireTypes": [{ "pathPrefix": "/blog", "types": ["Article", "BlogPosting", "NewsArticle"] }]
+  }
+}

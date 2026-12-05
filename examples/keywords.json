@@ -1,0 +1,8 @@
+{
+  "_note": "One target query = one page. status: live (the page exists) | planned (to write, needs facts from the owner) | none.",
+  "targets": [
+    { "query": "example service in example city", "page": "/services/example-city", "status": "live" },
+    { "query": "example service for companies", "page": "/", "status": "live" },
+    { "query": "example new topic", "page": null, "status": "planned" }
+  ]
+}

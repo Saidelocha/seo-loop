@@ -1,0 +1,1 @@
+{ "targets": [ { "query": "how long does a website take to build", "page": "https://example.com/good", "status": "live" }, { "query": "how much does a website cost", "page": "https://example.com/vague", "status": "live" } ] }

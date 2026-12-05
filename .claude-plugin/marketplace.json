@@ -1,0 +1,13 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "seo-loop",
+  "owner": { "name": "<AUTHOR: to be filled by the publisher>" },
+  "plugins": [
+    {
+      "name": "seo-loop",
+      "source": "./",
+      "description": "A small SEO loop that your own AI adapts to your site. Zero dependencies, nothing is ever sent for you.",
+      "category": "marketing"
+    }
+  ]
+}

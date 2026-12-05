@@ -1,0 +1,19 @@
+{
+  "_note": "Targets only: no personal e-mail addresses, use a public contact page URL. Nothing here is sent by any script. States: found > drafted > approved > sent > replied > live (or rejected).",
+  "targets": [
+    {
+      "id": "example-directory",
+      "name": "Example industry directory",
+      "kind": "directory",
+      "url": "https://directory.example.org/category/your-service",
+      "verified": false,
+      "status": "found",
+      "reason": "Where a buyer of your service really looks (write why, with evidence).",
+      "contact": null,
+      "draft": null,
+      "linkUrl": null,
+      "linked": false,
+      "lastChecked": null
+    }
+  ]
+}

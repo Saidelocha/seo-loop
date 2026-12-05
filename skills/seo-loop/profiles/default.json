@@ -1,0 +1,4 @@
+{
+  "_note": "Starting point. Copy to profiles/<your-name>.json, edit, and set \"profile\": \"<your-name>\" in seo-loop.config.json. Anything in your config beats the profile.",
+  "rules": {}
+}

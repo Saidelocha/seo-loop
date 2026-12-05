@@ -1,0 +1,5 @@
+{
+  "_note": "Invented source passages for the fixture pages, as a facts verifier would copy them from each cited page (read only). Used by the judge run in tests and in the phase 2 handover.",
+  "https://www.example.org/survey-2026": "Of the 400 agencies surveyed in 2026, 62% named late content from the client as the main cause of project delay, and 25% named changes requested after sign-off. The survey did not ask about prices or budgets.",
+  "https://www.example.org/speed-study": "We tested 120 small-business sites built in four to six weeks. 70% of them loaded their main content (LCP) in under 2.5 seconds on a mid-range phone."
+}

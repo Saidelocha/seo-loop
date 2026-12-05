@@ -1,0 +1,14 @@
+{
+  "_note": "A real judge run, recorded: Jev (jev_ask, one noul question per item, default model), 2026-12-03, on the judge items content.mjs wrote for this fixture folder, with the source passages of sources.json. Replayed by tests/content.test.mjs through content.mjs verdict.",
+  "answers": [
+    { "check": "AUTHOR_IS_NAMED", "page": "https://example.com/bad", "p": 0.43, "by": "jev" },
+    { "check": "CLAIM_SOURCED", "page": "https://example.com/good", "source": "https://www.example.org/survey-2026", "p": 0.97, "by": "jev" },
+    { "check": "CLAIM_SOURCED", "page": "https://example.com/good", "source": "https://www.example.org/speed-study", "p": 0.92, "by": "jev" },
+    { "check": "AUTHOR_IS_NAMED", "page": "https://example.com/good", "p": 0.98, "by": "jev" },
+    { "check": "LEAD_ANSWERS", "page": "https://example.com/good", "p": 0.83, "by": "jev" },
+    { "check": "CLAIM_SOURCED", "page": "https://example.com/vague", "source": "https://www.example.org/survey-2026", "p": 0.01, "by": "jev" },
+    { "check": "AUTHOR_IS_NAMED", "page": "https://example.com/vague", "p": 0.02, "by": "jev" },
+    { "check": "LEAD_ANSWERS", "page": "https://example.com/vague", "p": 0.02, "by": "jev" },
+    { "check": "ENTITY_SAME", "page": "https://example.com/bad", "p": 0.87, "by": "jev" }
+  ]
+}

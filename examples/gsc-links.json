@@ -1,0 +1,20 @@
+{
+  "_note": "Shape of collected/gsc-links-<date>.json, written by the user's AI from the Search Console Links report (COLLECT.md). Figures here are invented.",
+  "source": "search-console",
+  "kind": "links",
+  "method": "page-text",
+  "collectedAt": "2026-12-03T10:00:00Z",
+  "site": "https://example.com",
+  "status": "ok",
+  "error": "",
+  "unverified": false,
+  "note": "Report header: 41 external links, 310 internal links",
+  "rows": [
+    { "table": "external-pages", "page": "https://example.com/", "links": 30, "sites": 6 },
+    { "table": "external-pages", "page": "https://example.com/guide", "links": 11, "sites": 3 },
+    { "table": "external-sites", "site": "directory.example.org", "linkingPages": 25, "targetPages": 2 },
+    { "table": "external-sites", "site": "example.net", "linkingPages": 9, "targetPages": 1 },
+    { "table": "external-text", "text": "example studio" },
+    { "table": "internal-pages", "page": "https://example.com/contact", "links": 120 }
+  ]
+}

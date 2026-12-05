@@ -1,0 +1,9 @@
+{
+  "name": "seo-loop",
+  "version": "0.5.0",
+  "description": "A small SEO loop that your own AI adapts to your site: audit the live site, fix, measure positions from Search Console exports, prepare backlink outreach (drafts only). Zero dependencies.",
+  "author": { "name": "<AUTHOR: to be filled by the publisher>" },
+  "license": "MIT",
+  "repository": "<REPOSITORY URL: to be filled by the publisher>",
+  "keywords": ["seo", "audit", "search-console", "backlinks", "hreflang", "structured-data", "claude-code-skill"]
+}

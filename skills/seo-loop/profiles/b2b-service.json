@@ -1,0 +1,7 @@
+{
+  "_note": "A service business that sells to companies (agency, studio, consultancy): few pages, each one must carry its own facts. Strict on clones, one entity node, no invented numbers.",
+  "rules": {
+    "thin": 300,
+    "noCompetingOrgNodes": true
+  }
+}
