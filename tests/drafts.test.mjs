@@ -233,8 +233,12 @@ test('drafts.mjs (review): no reading through a symlink, from a dot-folder, from
   putDraft(data, self);
   putDraft(data, { id: 'sym', type: 'text', target: 't', field: 'title', before: 'x', lines: [L('localhost', 'file', 'hosts-link', 'localhost')] });
   putDraft(data, { id: 'dot', type: 'text', target: 't', field: 'title', before: 'x', lines: [L('aws secret value', 'file', '.aws/credentials', 'aws secret value')] });
+  writeFileSync(join(d, 'service-account.json'), '{"private": "zzz secret"}');
+  writeFileSync(join(d, 'deploy.sh'), 'echo hidden command');
+  putDraft(data, { id: 'key', type: 'text', target: 't', field: 'title', before: 'x', lines: [L('zzz secret', 'file', 'service-account.json', 'zzz secret')] });
+  putDraft(data, { id: 'sh', type: 'text', target: 't', field: 'title', before: 'x', lines: [L('hidden command', 'file', 'deploy.sh', 'hidden command')] });
   putDraft(data, { id: 'own', type: 'text', target: 't', field: 'title', before: 'x', lines: [L('widget casting guide', 'data', 'keywords.json', 'widget casting guide')] });
-  await assert.rejects(run(process.execPath, [join(S, 'drafts.mjs'), 'check', ...base], { cwd: d }), (e) => ['self', 'sym', 'dot'].every((id) => new RegExp(`REFUSED: ${id}`).test(e.stdout)) && !/REFUSED: own/.test(e.stdout));
+  await assert.rejects(run(process.execPath, [join(S, 'drafts.mjs'), 'check', ...base], { cwd: d }), (e) => ['self', 'sym', 'dot', 'key', 'sh'].every((id) => new RegExp(`REFUSED: ${id}`).test(e.stdout)) && !/REFUSED: own/.test(e.stdout));
 });
 
 test('health keeps the fact questions the drafts step added (the page is not emptied between the two)', async () => {

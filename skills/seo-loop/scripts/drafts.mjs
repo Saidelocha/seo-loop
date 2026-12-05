@@ -7,7 +7,7 @@
 // The facts a draft needs become text questions on the online page (decisions-open.json); the owner's typed answers come
 // back through answers.mjs into facts.json and a draft may then quote them. Nothing is sent, pushed or published here.
 import { readFileSync, writeFileSync, existsSync, readdirSync, statSync, realpathSync } from 'node:fs';
-import { join, resolve, sep, relative } from 'node:path';
+import { join, resolve, sep, relative, basename, extname } from 'node:path';
 import { loadConfig } from './lib/config.mjs';
 import { guardOf } from './lib/claimguard.mjs';
 import { checkDraft } from './lib/drafts.mjs';
@@ -32,7 +32,9 @@ const json = (p) => {
 };
 // A draft may quote a project file or a measurement, never a secret and never itself: nothing is read through a symlink
 // out of its folder, from a dot-file or dot-folder, from the drafts folder, or from a file the run itself writes.
-const OWN = /(-latest|decisions-open|answers-export|facts|tasks-latest)\.json$|^decisions\.json$/;
+const OWN = /(-latest|decisions-open|answers-export|facts|tasks-latest)\.json$|^decisions\.json$/; // matched on the file name
+const CONTENT = new Set(['.md', '.mdx', '.markdown', '.txt', '.html', '.htm', '.astro', '.csv', '.json']); // an allowlist: copy and measurements only
+const SECRETISH = /secret|credential|token|passw|private|api[-_]?key|service[-_]?account|id_(rsa|ed25519|ecdsa)|\.(pem|key|p12|pfx)$/i;
 const draftsDir = existsSync(dir) ? realpathSync(dir) : resolve(dir);
 const text = (base, ref) => {
   let p;
@@ -43,7 +45,7 @@ const text = (base, ref) => {
   }
   const rel = relative(base, p);
   if (!rel || rel.startsWith('..') || resolve(base, rel) !== p) return null;
-  if (rel.split(sep).some((seg) => seg.startsWith('.')) || OWN.test(rel) || p === draftsDir || p.startsWith(draftsDir + sep)) return null;
+  if (rel.split(sep).some((seg) => seg.startsWith('.')) || OWN.test(basename(rel)) || !CONTENT.has(extname(rel).toLowerCase()) || SECRETISH.test(basename(rel)) || p === draftsDir || p.startsWith(draftsDir + sep)) return null;
   return statSync(p).isFile() && statSync(p).size <= 1_000_000 ? readFileSync(p, 'utf8') : null;
 };
 const facts = json(join(D, 'facts.json'));
