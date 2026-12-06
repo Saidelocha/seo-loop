@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" role="img" aria-label="A month on the ruler: collect, measure, council, fix, alert, then you decide, then the next card.">
+<title>A month on the ruler</title>
+<defs>
+<pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#1a2233" stroke-opacity=".07" stroke-width="1"/></pattern>
+<pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V7" stroke="#1a2233" stroke-width="1.6"/></pattern>
+</defs>
+<rect width="1200" height="420" fill="#f2ede2"/><rect width="1200" height="420" fill="url(#grid)"/>
+<rect x="10" y="10" width="1180" height="400" fill="none" stroke="#1a2233" stroke-width="1.5"/>
+<text x="60" y="50" font-family="ui-monospace,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="13" fill="#1a2233" text-anchor="start" font-weight="700" letter-spacing="2">FIG.01  /  A MONTH ON THE RULER</text>
+<line x1="70" y1="300" x2="1130" y2="300" stroke="#1a2233" stroke-width="2"/>
+<line x1="70.0" y1="300" x2="70.0" y2="318" stroke="#1a2233" stroke-width="2"/>
+<text x="70.0" y="336" font-family="ui-monospace,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="12" fill="#1a2233" text-anchor="middle" font-weight="600" >1</text>
+<line x1="106.6" y1="300" x2="106.6" y2="309" stroke="#1a2233" stroke-width="1"/>
+<line x1="143.1" y1="300" x2="143.1" y2="309" stroke="#1a2233" stroke-width="1"/>
+<line x1="179.7" y1="300" x2="179.7" y2="309" stroke="#1a2233" stroke-width="1"/>
+<line x1="216.2" y1="300" x2="216.2" y2="318" stroke="#1a2233" stroke-width="2"/>
+<text x="216.2" y="336" font-family="ui-monospace,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="12" fill="#1a2233" text-anchor="middle" font-weight="600" >5</text>
+<line x1="252.8" y1="300" x2="252.8" y2="309" stroke="#1a2233" stroke-width="1"/>
+<line x1="289.3" y1="300" x2="289.3" y2="309" stroke="#1a2233" stroke-width="1"/>
+<line x1="325.9" y1="300" x2="325.9" y2="309" stroke="#1a2233" stroke-width="1"/>
+<line x1="362.4" y1="300" x2="362.4" y2="309" stroke="#1a2233" stroke-width="1"/>
+<line x1="399.0" y1="300" x2="399.0" y2="318" stroke="#1a2233" stroke-width="2"/>
+<text x="399.0" y="336" font-family="ui-monospace,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="12" fill="#1a2233" text-anchor="middle" font-weight="600" >10</text>
+<line x1="435.5" y1="300" x2="435.5" y2="309" stroke="#1a2233" stroke-width="1"/>
+<line x1="472.1" y1="300" x2="472.1" y2="309" stroke="#1a2233" stroke-width="1"/>
+<line x1="508.6" y1="300" x2="508.6" y2="309" stroke="#1a2233" stroke-width="1"/>
+<line x1="545.2" y1="300" x2="545.2" y2="309" stroke="#1a2233" stroke-width="1"/>
+<line x1="581.7" y1="300" x2="581.7" y2="318" stroke="#1a2233" stroke-width="2"/>
+<text x="581.7" y="336" font-family="ui-monospace,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="12" fill="#1a2233" text-anchor="middle" font-weight="600" >15</text>
+<line x1="618.3" y1="300" x2="618.3" y2="309" stroke="#1a2233" stroke-width="1"/>
+<line x1="654.8" y1="300" x2="654.8" y2="309" stroke="#1a2233" stroke-width="1"/>
+<line x1="691.4" y1="300" x2="691.4" y2="309" stroke="#1a2233" stroke-width="1"/>
+<line x1="727.9" y1="300" x2="727.9" y2="309" stroke="#1a2233" stroke-width="1"/>
+<line x1="764.5" y1="300" x2="764.5" y2="318" stroke="#1a2233" stroke-width="2"/>
+<text x="764.5" y="336" font-family="ui-monospace,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="12" fill="#1a2233" text-anchor="middle" font-weight="600" >20</text>
+<line x1="801.0" y1="300" x2="801.0" y2="309" stroke="#1a2233" stroke-width="1"/>
+<line x1="837.6" y1="300" x2="837.6" y2="309" stroke="#1a2233" stroke-width="1"/>
+<line x1="874.1" y1="300" x2="874.1" y2="309" stroke="#1a2233" stroke-width="1"/>
+<line x1="910.7" y1="300" x2="910.7" y2="309" stroke="#1a2233" stroke-width="1"/>
+<line x1="947.2" y1="300" x2="947.2" y2="318" stroke="#1a2233" stroke-width="2"/>
+<text x="947.2" y="336" font-family="ui-monospace,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="12" fill="#1a2233" text-anchor="middle" font-weight="600" >25</text>
+<line x1="983.8" y1="300" x2="983.8" y2="309" stroke="#1a2233" stroke-width="1"/>
+<line x1="1020.3" y1="300" x2="1020.3" y2="309" stroke="#1a2233" stroke-width="1"/>
+<line x1="1056.9" y1="300" x2="1056.9" y2="309" stroke="#1a2233" stroke-width="1"/>
+<line x1="1093.4" y1="300" x2="1093.4" y2="309" stroke="#1a2233" stroke-width="1"/>
+<line x1="1130.0" y1="300" x2="1130.0" y2="318" stroke="#1a2233" stroke-width="2"/>
+<text x="1130.0" y="336" font-family="ui-monospace,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="12" fill="#1a2233" text-anchor="middle" font-weight="600" >30</text>
+<text x="68" y="358" font-family="ui-monospace,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="10" fill="#1a2233" text-anchor="start" font-weight="400" letter-spacing="2" fill-opacity=".7">DAY OF THE MONTH</text>
+<line x1="70.0" y1="95" x2="70.0" y2="300" stroke="#1a2233" stroke-width="1.4"/><circle cx="70.0" cy="95" r="4" fill="#1a2233"/>
+<text x="82.0" y="100" font-family="ui-monospace,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="13" fill="#1a2233" text-anchor="start" font-weight="400" ><tspan font-weight="700">COLLECT</tspan>  only what you agreed to, once</text>
+<line x1="106.6" y1="131" x2="106.6" y2="300" stroke="#1a2233" stroke-width="1.4"/><circle cx="106.6" cy="131" r="4" fill="#1a2233"/>
+<text x="118.6" y="136" font-family="ui-monospace,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="13" fill="#1a2233" text-anchor="start" font-weight="400" ><tspan font-weight="700">MEASURE</tspan>  audit, positions, demand</text>
+<line x1="143.1" y1="167" x2="143.1" y2="300" stroke="#1a2233" stroke-width="1.4"/><circle cx="143.1" cy="167" r="4" fill="#1a2233"/>
+<text x="155.1" y="172" font-family="ui-monospace,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="13" fill="#1a2233" text-anchor="start" font-weight="400" ><tspan font-weight="700">COUNCIL</tspan>  three verifiers, read only</text>
+<line x1="179.7" y1="203" x2="179.7" y2="300" stroke="#1a2233" stroke-width="1.4"/><circle cx="179.7" cy="203" r="4" fill="#1a2233"/>
+<text x="191.7" y="208" font-family="ui-monospace,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="13" fill="#1a2233" text-anchor="start" font-weight="400" ><tspan font-weight="700">FIX</tspan>  safe fixes on a branch, never pushed</text>
+<line x1="216.2" y1="239" x2="216.2" y2="300" stroke="#1a2233" stroke-width="1.4"/><circle cx="216.2" cy="239" r="4" fill="#1a2233"/>
+<text x="228.2" y="244" font-family="ui-monospace,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="13" fill="#1a2233" text-anchor="start" font-weight="400" ><tspan font-weight="700">ALERT</tspan>  one message, token from the environment</text>
+<path d="M545.2 286 V274 H727.9 V286" fill="none" stroke="#d6452a" stroke-width="3"/>
+<line x1="636.6" y1="274" x2="636.6" y2="236" stroke="#d6452a" stroke-width="1.4"/>
+<text x="632.6" y="228" font-family="ui-monospace,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="13" fill="#d6452a" text-anchor="start" font-weight="400" ><tspan font-weight="700">YOU</tspan>  keep or go, then send the drafts yourself</text>
+<line x1="1130" y1="124" x2="1130" y2="300" stroke="#1a2233" stroke-width="1.4"/><circle cx="1130" cy="124" r="4" fill="#1a2233"/>
+<text x="1118" y="130" font-family="ui-monospace,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="13" fill="#1a2233" text-anchor="end" font-weight="400" ><tspan font-weight="700">NEXT CARD</tspan>  what changed since the last</text>
+<text x="60" y="386" font-family="ui-monospace,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="13" fill="#1a2233" text-anchor="start" font-weight="400" fill-opacity=".8">Between the two cards the loop reads, measures and prepares. It never pushes, publishes or sends.</text>
+</svg>

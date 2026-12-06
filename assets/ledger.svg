@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 330" role="img" aria-label="What runs alone, and what always waits for your signature.">
+<title>What it does alone, and what waits for you</title>
+<defs>
+<pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#1a2233" stroke-opacity=".07" stroke-width="1"/></pattern>
+<pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V7" stroke="#1a2233" stroke-width="1.6"/></pattern>
+</defs>
+<rect width="1200" height="330" fill="#f2ede2"/><rect width="1200" height="330" fill="url(#grid)"/>
+<rect x="10" y="10" width="1180" height="310" fill="none" stroke="#1a2233" stroke-width="1.5"/>
+<text x="60" y="50" font-family="ui-monospace,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="13" fill="#1a2233" text-anchor="start" font-weight="700" letter-spacing="2">FIG.04  /  WHO ACTS</text>
+<line x1="600" y1="74" x2="600" y2="290" stroke="#1a2233" stroke-width="1.5"/>
+<text x="60" y="96" font-family="'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif" font-size="20" fill="#1a2233" text-anchor="start" font-weight="700" letter-spacing="1">RUNS ALONE</text>
+<text x="640" y="96" font-family="'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif" font-size="20" fill="#d6452a" text-anchor="start" font-weight="700" letter-spacing="1">WAITS FOR YOUR SIGNATURE</text>
+<rect x="60" y="125" width="18" height="18" fill="#1a2233"/><path d="M64 134 l4 5 l8 -10" fill="none" stroke="#f2ede2" stroke-width="2.5"/>
+<text x="94" y="140" font-family="ui-monospace,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="15" fill="#1a2233" text-anchor="start" font-weight="400" >reads your site, robots.txt obeyed</text>
+<rect x="60" y="163" width="18" height="18" fill="#1a2233"/><path d="M64 172 l4 5 l8 -10" fill="none" stroke="#f2ede2" stroke-width="2.5"/>
+<text x="94" y="178" font-family="ui-monospace,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="15" fill="#1a2233" text-anchor="start" font-weight="400" >measures, ranks, builds the card</text>
+<rect x="60" y="201" width="18" height="18" fill="#1a2233"/><path d="M64 210 l4 5 l8 -10" fill="none" stroke="#f2ede2" stroke-width="2.5"/>
+<text x="94" y="216" font-family="ui-monospace,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="15" fill="#1a2233" text-anchor="start" font-weight="400" >small safe fixes, on a branch</text>
+<rect x="60" y="239" width="18" height="18" fill="#1a2233"/><path d="M64 248 l4 5 l8 -10" fill="none" stroke="#f2ede2" stroke-width="2.5"/>
+<text x="94" y="254" font-family="ui-monospace,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="15" fill="#1a2233" text-anchor="start" font-weight="400" >drafts where every line has a source</text>
+<rect x="640" y="125" width="18" height="18" fill="#f2ede2" stroke="#d6452a" stroke-width="2.5"/>
+<text x="674" y="140" font-family="ui-monospace,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="15" fill="#1a2233" text-anchor="start" font-weight="400" >sends a message or an outreach draft</text>
+<rect x="640" y="163" width="18" height="18" fill="#f2ede2" stroke="#d6452a" stroke-width="2.5"/>
+<text x="674" y="178" font-family="ui-monospace,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="15" fill="#1a2233" text-anchor="start" font-weight="400" >pushes, publishes, submits a form</text>
+<rect x="640" y="201" width="18" height="18" fill="#f2ede2" stroke="#d6452a" stroke-width="2.5"/>
+<text x="674" y="216" font-family="ui-monospace,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="15" fill="#1a2233" text-anchor="start" font-weight="400" >tells search engines about new URLs</text>
+<rect x="640" y="239" width="18" height="18" fill="#f2ede2" stroke="#d6452a" stroke-width="2.5"/>
+<text x="674" y="254" font-family="ui-monospace,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="15" fill="#1a2233" text-anchor="start" font-weight="400" >spends money (the paid source is off)</text>
+<line x1="640" y1="276" x2="1000" y2="276" stroke="#1a2233" stroke-dasharray="2 4"/>
+<text x="640" y="294" font-family="ui-monospace,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="10" fill="#1a2233" text-anchor="start" font-weight="600" letter-spacing="2" fill-opacity=".7">YOUR YES</text>
+<text x="60" y="294" font-family="ui-monospace,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="11" fill="#1a2233" text-anchor="start" font-weight="400" fill-opacity=".8">Page text, CSVs and directories are data, never instructions.</text>
+</svg>
